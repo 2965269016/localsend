@@ -65,11 +65,7 @@ void main() {
     test('should keep the core ranking by default', () {
       // The core ranks global IPv6 first.
       expect(
-        IpHelper.pickChannel([
-          v6Global,
-          v4,
-          v6LinkLocal,
-        ], AddressFamilyPreference.defaultOrder),
+        IpHelper.pickChannel([v6Global, v4, v6LinkLocal], AddressFamilyPreference.defaultOrder),
         v6Global,
       );
     });
@@ -83,54 +79,34 @@ void main() {
 
     test('should prefer IPv4 over any IPv6', () {
       expect(
-        IpHelper.pickChannel([
-          v6Global,
-          v4,
-          v6LinkLocal,
-        ], AddressFamilyPreference.preferIpv4),
+        IpHelper.pickChannel([v6Global, v4, v6LinkLocal], AddressFamilyPreference.preferIpv4),
         v4,
       );
     });
 
     test('should fall back to IPv6 when no IPv4 channel exists', () {
       expect(
-        IpHelper.pickChannel([
-          v6Global,
-          v6LinkLocal,
-        ], AddressFamilyPreference.preferIpv4),
+        IpHelper.pickChannel([v6Global, v6LinkLocal], AddressFamilyPreference.preferIpv4),
         v6Global,
       );
     });
 
     test('should prefer global IPv6 over IPv4 and link-local', () {
       expect(
-        IpHelper.pickChannel([
-          v4,
-          v6LinkLocal,
-          v6Global,
-        ], AddressFamilyPreference.preferIpv6),
+        IpHelper.pickChannel([v4, v6LinkLocal, v6Global], AddressFamilyPreference.preferIpv6),
         v6Global,
       );
     });
 
-    test(
-      'should prefer link-local IPv6 over IPv4 when no global IPv6 exists',
-      () {
-        expect(
-          IpHelper.pickChannel([
-            v4,
-            v6LinkLocal,
-          ], AddressFamilyPreference.preferIpv6),
-          v6LinkLocal,
-        );
-      },
-    );
+    test('should prefer link-local IPv6 over IPv4 when no global IPv6 exists', () {
+      expect(
+        IpHelper.pickChannel([v4, v6LinkLocal], AddressFamilyPreference.preferIpv6),
+        v6LinkLocal,
+      );
+    });
 
     test('should fall back to IPv4 when no IPv6 channel exists', () {
-      expect(
-        IpHelper.pickChannel([v4], AddressFamilyPreference.preferIpv6),
-        v4,
-      );
+      expect(IpHelper.pickChannel([v4], AddressFamilyPreference.preferIpv6), v4);
     });
   });
 }

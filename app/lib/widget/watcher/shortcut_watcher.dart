@@ -24,13 +24,9 @@ class ShortcutWatcher extends StatelessWidget {
 
         // Add Control+Q binding for Linux
         // https://github.com/localsend/localsend/issues/194
-        if (checkPlatform([TargetPlatform.linux]))
-          SingleActivator(LogicalKeyboardKey.keyQ, control: true):
-              _ExitAppIntent(),
+        if (checkPlatform([TargetPlatform.linux])) SingleActivator(LogicalKeyboardKey.keyQ, control: true): _ExitAppIntent(),
         // Add Control+, to open settings for macOS
-        if (checkPlatform([TargetPlatform.macOS]))
-          SingleActivator(LogicalKeyboardKey.comma, meta: true):
-              _OpenSettingsIntent(),
+        if (checkPlatform([TargetPlatform.macOS])) SingleActivator(LogicalKeyboardKey.comma, meta: true): _OpenSettingsIntent(),
 
         SingleActivator(LogicalKeyboardKey.escape): _PopPageIntent(),
 
@@ -41,30 +37,19 @@ class ShortcutWatcher extends StatelessWidget {
       child: Actions(
         actions: {
           _ExitAppIntent: CallbackAction(onInvoke: (_) => exitApp()),
-          _PopPageIntent: CallbackAction(
-            onInvoke: (_) async => Navigator.of(Routerino.context).maybePop(),
-          ),
+          _PopPageIntent: CallbackAction(onInvoke: (_) async => Navigator.of(Routerino.context).maybePop()),
           _PasteIntent: CallbackAction(
             onInvoke: (_) async {
-              await context.global.dispatchAsync(
-                PickFileAction(
-                  option: FilePickerOption.clipboard,
-                  context: context,
-                ),
-              );
+              await context.global.dispatchAsync(PickFileAction(option: FilePickerOption.clipboard, context: context));
               if (context.mounted) {
-                context
-                    .redux(homePageControllerProvider)
-                    .dispatch(ChangeTabAction(HomeTab.send));
+                context.redux(homePageControllerProvider).dispatch(ChangeTabAction(HomeTab.send));
               }
               return null;
             },
           ),
           _OpenSettingsIntent: CallbackAction(
             onInvoke: (_) async {
-              context
-                  .redux(homePageControllerProvider)
-                  .dispatch(ChangeTabAction(HomeTab.settings));
+              context.redux(homePageControllerProvider).dispatch(ChangeTabAction(HomeTab.settings));
               return null;
             },
           ),

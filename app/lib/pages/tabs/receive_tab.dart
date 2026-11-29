@@ -67,9 +67,7 @@ class _ReceiveTabState extends State<ReceiveTab> {
       children: [
         Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: ResponsiveListView.defaultMaxWidth,
-            ),
+            constraints: const BoxConstraints(maxWidth: ResponsiveListView.defaultMaxWidth),
             child: Padding(
               padding: const EdgeInsets.all(30),
               child: ColumnListView(
@@ -85,17 +83,10 @@ class _ReceiveTabState extends State<ReceiveTab> {
                           child: Consumer(
                             builder: (context, ref) {
                               final animations = ref.watch(animationProvider);
-                              final activeTab = ref.watch(
-                                homePageControllerProvider.select(
-                                  (state) => state.currentTab,
-                                ),
-                              );
+                              final activeTab = ref.watch(homePageControllerProvider.select((state) => state.currentTab));
                               return RotatingWidget(
                                 duration: const Duration(seconds: 15),
-                                spinning:
-                                    serverState != null &&
-                                    animations &&
-                                    activeTab == HomeTab.receive,
+                                spinning: serverState != null && animations && activeTab == HomeTab.receive,
                                 child: const LocalSendLogo(withText: false),
                               );
                             },
@@ -103,18 +94,13 @@ class _ReceiveTabState extends State<ReceiveTab> {
                         ),
                         FittedBox(
                           fit: BoxFit.scaleDown,
-                          child: Text(
-                            serverState?.alias ?? alias,
-                            style: const TextStyle(fontSize: 48),
-                          ),
+                          child: Text(serverState?.alias ?? alias, style: const TextStyle(fontSize: 48)),
                         ),
                         InitialFadeTransition(
                           duration: const Duration(milliseconds: 300),
                           delay: const Duration(milliseconds: 500),
                           child: Text(
-                            serverState == null
-                                ? t.general.offline
-                                : hashtagCodes,
+                            serverState == null ? t.general.offline : hashtagCodes,
                             style: const TextStyle(fontSize: 24),
                             textAlign: TextAlign.center,
                           ),
@@ -127,9 +113,7 @@ class _ReceiveTabState extends State<ReceiveTab> {
                     child: Center(
                       child: OutlinedButton.icon(
                         onPressed: () async {
-                          await context.global.dispatchAsync(
-                            NavigateAction.push(const WebSharePage()),
-                          );
+                          await context.global.dispatchAsync(NavigateAction.push(const WebSharePage()));
                         },
                         icon: Icon(Icons.language),
                         label: Text(t.receiveTab.link),
@@ -214,9 +198,7 @@ class _InfoBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnimatedCrossFade(
-      crossFadeState: showAdvanced
-          ? CrossFadeState.showSecond
-          : CrossFadeState.showFirst,
+      crossFadeState: showAdvanced ? CrossFadeState.showSecond : CrossFadeState.showFirst,
       duration: const Duration(milliseconds: 200),
       firstChild: Container(),
       secondChild: Align(

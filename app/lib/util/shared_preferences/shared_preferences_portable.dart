@@ -11,8 +11,7 @@ final _logger = Logger('SharedPreferencesPortable');
 /// that uses a file named settings.json located next to the executable.
 /// This is used to for portable mode.
 class SharedPreferencesPortable extends SharedPreferencesFile {
-  SharedPreferencesPortable()
-    : super(filePath: _getSettingsPathFromExecutable(), beautify: true);
+  SharedPreferencesPortable() : super(filePath: _getSettingsPathFromExecutable(), beautify: true);
 }
 
 /// Returns the absolute path to the settings.json file next to the executable.
@@ -46,8 +45,6 @@ String buildSettingsPath({
   required String? executablePath,
   required String Function() fallbackDirectory,
 }) {
-  final directory = executablePath == null
-      ? fallbackDirectory()
-      : File(executablePath).parent.path;
+  final directory = executablePath == null ? fallbackDirectory() : File(executablePath).parent.path;
   return path.join(directory, 'settings.json');
 }

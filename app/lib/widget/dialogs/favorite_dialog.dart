@@ -79,9 +79,7 @@ class _FavoritesDialogState extends State<FavoritesDialog> with Refena {
     return AlertDialog(
       title: Text(t.dialogs.favoriteDialog.title),
       content: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * 0.6,
-        ),
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.6),
         child: Scrollbar(
           controller: _scrollController,
           child: SingleChildScrollView(
@@ -101,33 +99,17 @@ class _FavoritesDialogState extends State<FavoritesDialog> with Refena {
                       children: [
                         Expanded(
                           child: TextButton(
-                            style: TextButton.styleFrom(
-                              foregroundColor: Theme.of(
-                                context,
-                              ).colorScheme.onSurface,
-                            ),
-                            onPressed: _fetching
-                                ? null
-                                : () async =>
-                                      await _checkConnectionToDevice(favorite),
+                            style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.onSurface),
+                            onPressed: _fetching ? null : () async => await _checkConnectionToDevice(favorite),
                             child: Align(
                               alignment: Alignment.centerLeft,
-                              child: Text(
-                                '${favorite.alias}\n(${favorite.ip})',
-                              ),
+                              child: Text('${favorite.alias}\n(${favorite.ip})'),
                             ),
                           ),
                         ),
                         TextButton(
-                          style: TextButton.styleFrom(
-                            foregroundColor: Theme.of(
-                              context,
-                            ).colorScheme.onSurface,
-                            iconSize: 24,
-                          ),
-                          onPressed: _fetching
-                              ? null
-                              : () async => await _showDeviceDialog(favorite),
+                          style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.onSurface, iconSize: 24),
+                          onPressed: _fetching ? null : () async => await _showDeviceDialog(favorite),
                           child: const Icon(Icons.edit),
                         ),
                       ],
@@ -137,12 +119,7 @@ class _FavoritesDialogState extends State<FavoritesDialog> with Refena {
                     padding: const EdgeInsets.only(top: 10),
                     child: Row(
                       children: [
-                        Text(
-                          t.general.error,
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.warning,
-                          ),
-                        ),
+                        Text(t.general.error, style: TextStyle(color: Theme.of(context).colorScheme.warning)),
                         if (_error != null) ...[
                           const SizedBox(width: 5),
                           InkWell(
@@ -153,14 +130,8 @@ class _FavoritesDialogState extends State<FavoritesDialog> with Refena {
                               );
                             },
                             child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 5,
-                              ),
-                              child: Icon(
-                                Icons.info,
-                                color: Theme.of(context).colorScheme.warning,
-                                size: 20,
-                              ),
+                              padding: const EdgeInsets.symmetric(horizontal: 5),
+                              child: Icon(Icons.info, color: Theme.of(context).colorScheme.warning, size: 20),
                             ),
                           ),
                         ],

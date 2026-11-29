@@ -14,8 +14,7 @@ import 'package:localsend_isolates/model/device.dart';
 import 'package:localsend_isolates/model/file_type.dart';
 import 'package:localsend_isolates/rust/api/cancel.dart';
 import 'package:localsend_isolates/rust/api/http.dart';
-import 'package:localsend_isolates/rust/api/model.dart'
-    show PrepareUploadRequestDto, PrepareUploadResponseDto, ProtocolType;
+import 'package:localsend_isolates/rust/api/model.dart' show PrepareUploadRequestDto, PrepareUploadResponseDto, ProtocolType;
 import 'package:localsend_isolates/rust/frb_generated.dart';
 import 'package:mockito/mockito.dart';
 import 'package:refena_flutter/refena_flutter.dart';
@@ -44,8 +43,7 @@ class _CancellationToken extends Fake implements RsCancellationToken {
 
 class _RustLibApi extends Fake implements RustLibApi {
   @override
-  RsCancellationToken crateApiCancelCreateCancellationToken() =>
-      _CancellationToken();
+  RsCancellationToken crateApiCancelCreateCancellationToken() => _CancellationToken();
 }
 
 /// A client whose prepare-upload request is answered by the test.
@@ -71,12 +69,7 @@ class _HttpClient extends Fake implements RsHttpClient {
   }
 
   @override
-  Future<void> cancel({
-    required ProtocolType protocol,
-    required String ip,
-    required int port,
-    required String sessionId,
-  }) async {
+  Future<void> cancel({required ProtocolType protocol, required String ip, required int port, required String sessionId}) async {
     canceledSessions.add(sessionId);
   }
 }
@@ -95,142 +88,112 @@ void main() {
     RustLib.initMock(api: _RustLibApi());
   });
 
-  test(
-    'Should cancel the remote session when the prepare-upload response arrives after a local cancel',
-    () async {
+  test('Should cancel the remote session when the prepare-upload response arrives after a local cancel', () async {
+    final client = _HttpClient();
+    final ref = RefenaContainer(
+      overrides: [
+        persistenceProvider.overrideWithValue(MockPersistenceService()),
+        settingsProvider.overrideWithNotifier((ref) => _TestSettingsService(MockPersistenceService())),
+        httpProvider.overrideWithBuilder((_) => _HttpClientCollection(client)),
+        deviceFullInfoProvider.overrideWithBuilder((_) => _createDevice(fingerprint: 'self')),
+        parentIsolateProvider.overrideWithReducer(
+          notifier: (_) => IsolateController(initialState: ParentIsolateState.initial(_SyncState())),
+          reducer: {
+            IsolateDiscoveryReportOutboundAction: null,
+          },
+        ),
+      ],
+    );
+
+    final session = ref
+        .notifier(sendProvider)
+        .startSession(
+          target: _createDevice(fingerprint: 'target'),
+          files: [
+            const CrossFile(
+              name: 'a.txt',
+              fileType: FileType.text,
+              size: 1,
+              thumbnail: null,
+              asset: null,
+              path: null,
+              bytes: [97],
+              lastModified: null,
+              lastAccessed: null,
+            ),
+          ],
+          background: true,
+        );
+
+    await client.prepareUploadCalled.future;
+    final sessionId = ref.read(sendProvider).keys.single;
+
+    ref.notifier(sendProvider).cancelSession(sessionId);
+    // The receiver had already answered.
+    client.prepareUploadResponse.complete(
+      const PrepareUploadResult(
+        statusCode: 200,
+        response: PrepareUploadResponseDto(sessionId: 'remote-session', files: {'file-id': 'token'}),
+      ),
+    );
+    await session;
+
+    expect(ref.read(sendProvider), isEmpty);
+    expect(ref.read(fileTransferProvider).getData(), isEmpty);
+    expect(client.canceledSessions, ['remote-session']);
+  });
+
+  for (final text in ['Hello, 你好 👋', 'a' * 16384, 'a' * 105000, '中' * 6000]) {
+    final bytes = utf8.encode(text);
+    test('inline preview is bounded without losing ${bytes.length} bytes of text', () async {
       final client = _HttpClient();
       final ref = RefenaContainer(
         overrides: [
-          persistenceProvider.overrideWithValue(MockPersistenceService()),
-          settingsProvider.overrideWithNotifier(
-            (ref) => _TestSettingsService(MockPersistenceService()),
-          ),
-          httpProvider.overrideWithBuilder(
-            (_) => _HttpClientCollection(client),
-          ),
-          deviceFullInfoProvider.overrideWithBuilder(
-            (_) => _createDevice(fingerprint: 'self'),
-          ),
+          settingsProvider.overrideWithNotifier((ref) => _TestSettingsService(MockPersistenceService())),
+          httpProvider.overrideWithBuilder((_) => _HttpClientCollection(client)),
+          deviceFullInfoProvider.overrideWithBuilder((_) => _createDevice(fingerprint: 'self')),
           parentIsolateProvider.overrideWithReducer(
-            notifier: (_) => IsolateController(
-              initialState: ParentIsolateState.initial(_SyncState()),
-            ),
+            notifier: (_) => IsolateController(initialState: ParentIsolateState.initial(_SyncState())),
             reducer: {IsolateDiscoveryReportOutboundAction: null},
           ),
         ],
       );
-
+      addTearDown(ref.disposeContainer);
       final session = ref
           .notifier(sendProvider)
           .startSession(
             target: _createDevice(fingerprint: 'target'),
             files: [
-              const CrossFile(
-                name: 'a.txt',
+              CrossFile(
+                name: 'message.txt',
                 fileType: FileType.text,
-                size: 1,
+                size: bytes.length,
                 thumbnail: null,
                 asset: null,
                 path: null,
-                bytes: [97],
+                bytes: bytes,
                 lastModified: null,
                 lastAccessed: null,
               ),
             ],
             background: true,
           );
-
       await client.prepareUploadCalled.future;
       final sessionId = ref.read(sendProvider).keys.single;
+      final sendingFile = ref.read(sendProvider)[sessionId]!.files.values.single;
+      expect(client.payload!.files.values.single.preview, bytes.length <= 16384 ? text : isNull);
+      expect(sendingFile.bytes, bytes);
+      expect(sendingFile.file.size, bytes.length);
 
       ref.notifier(sendProvider).cancelSession(sessionId);
-      // The receiver had already answered.
       client.prepareUploadResponse.complete(
         const PrepareUploadResult(
           statusCode: 200,
-          response: PrepareUploadResponseDto(
-            sessionId: 'remote-session',
-            files: {'file-id': 'token'},
-          ),
+          response: PrepareUploadResponseDto(sessionId: 'remote', files: {}),
         ),
       );
       await session;
-
-      expect(ref.read(sendProvider), isEmpty);
-      expect(ref.read(fileTransferProvider).getData(), isEmpty);
-      expect(client.canceledSessions, ['remote-session']);
-    },
-  );
-
-  for (final text in ['Hello, 你好 👋', 'a' * 16384, 'a' * 105000, '中' * 6000]) {
-    final bytes = utf8.encode(text);
-    test(
-      'inline preview is bounded without losing ${bytes.length} bytes of text',
-      () async {
-        final client = _HttpClient();
-        final ref = RefenaContainer(
-          overrides: [
-            settingsProvider.overrideWithNotifier(
-              (ref) => _TestSettingsService(MockPersistenceService()),
-            ),
-            httpProvider.overrideWithBuilder(
-              (_) => _HttpClientCollection(client),
-            ),
-            deviceFullInfoProvider.overrideWithBuilder(
-              (_) => _createDevice(fingerprint: 'self'),
-            ),
-            parentIsolateProvider.overrideWithReducer(
-              notifier: (_) => IsolateController(
-                initialState: ParentIsolateState.initial(_SyncState()),
-              ),
-              reducer: {IsolateDiscoveryReportOutboundAction: null},
-            ),
-          ],
-        );
-        addTearDown(ref.disposeContainer);
-        final session = ref
-            .notifier(sendProvider)
-            .startSession(
-              target: _createDevice(fingerprint: 'target'),
-              files: [
-                CrossFile(
-                  name: 'message.txt',
-                  fileType: FileType.text,
-                  size: bytes.length,
-                  thumbnail: null,
-                  asset: null,
-                  path: null,
-                  bytes: bytes,
-                  lastModified: null,
-                  lastAccessed: null,
-                ),
-              ],
-              background: true,
-            );
-        await client.prepareUploadCalled.future;
-        final sessionId = ref.read(sendProvider).keys.single;
-        final sendingFile = ref
-            .read(sendProvider)[sessionId]!
-            .files
-            .values
-            .single;
-        expect(
-          client.payload!.files.values.single.preview,
-          bytes.length <= 16384 ? text : isNull,
-        );
-        expect(sendingFile.bytes, bytes);
-        expect(sendingFile.file.size, bytes.length);
-
-        ref.notifier(sendProvider).cancelSession(sessionId);
-        client.prepareUploadResponse.complete(
-          const PrepareUploadResult(
-            statusCode: 200,
-            response: PrepareUploadResponseDto(sessionId: 'remote', files: {}),
-          ),
-        );
-        await session;
-      },
-    );
+    });
   }
 }
 

@@ -32,9 +32,7 @@ Future<void> _clear(RootIsolateToken token) async {
   final futures = (
     FilePicker.clearTemporaryFiles(),
     PhotoManager.clearFileCache(),
-    checkPlatform([TargetPlatform.iOS, TargetPlatform.android])
-        ? getTemporaryDirectory().then(clearTemporaryCacheFiles)
-        : Future.value(),
+    checkPlatform([TargetPlatform.iOS, TargetPlatform.android]) ? getTemporaryDirectory().then(clearTemporaryCacheFiles) : Future.value(),
     checkPlatform([TargetPlatform.iOS])
         ? PathProviderFoundation()
               .getContainerPath(
@@ -49,10 +47,7 @@ Future<void> _clear(RootIsolateToken token) async {
                 final directory = Directory(directoryPath);
 
                 // delete contents of the directory (only files, not directories)
-                await for (final entry in directory.list(
-                  recursive: false,
-                  followLinks: false,
-                )) {
+                await for (final entry in directory.list(recursive: false, followLinks: false)) {
                   if (entry is File && !entry.path.fileName.startsWith('.')) {
                     _logger.info('Deleting ${entry.path}');
                     entry.deleteSync();

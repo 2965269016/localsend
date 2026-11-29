@@ -4,11 +4,7 @@ import 'package:test/test.dart';
 void main() {
   group('rankIpAddresses', () {
     test('should only sort list if no primary', () {
-      expect(rankIpAddresses(['123.456', '222.1', '321.222'], null), [
-        '123.456',
-        '321.222',
-        '222.1',
-      ]);
+      expect(rankIpAddresses(['123.456', '222.1', '321.222'], null), ['123.456', '321.222', '222.1']);
     });
 
     test('should only take primary', () {
@@ -16,33 +12,18 @@ void main() {
     });
 
     test('should sort primary first', () {
-      expect(rankIpAddresses(['123.456', '222.1', '321.222'], '123.123'), [
-        '123.123',
-        '123.456',
-        '321.222',
-        '222.1',
-      ]);
+      expect(rankIpAddresses(['123.456', '222.1', '321.222'], '123.123'), ['123.123', '123.456', '321.222', '222.1']);
     });
 
     test('should sort primary first and remove duplicates', () {
-      expect(
-        rankIpAddresses([
-          '123.456',
-          '123.123',
-          '222.1',
-          '222.1',
-          '321.222',
-        ], '123.123'),
-        ['123.123', '123.456', '321.222', '222.1'],
-      );
+      expect(rankIpAddresses(['123.456', '123.123', '222.1', '222.1', '321.222'], '123.123'), ['123.123', '123.456', '321.222', '222.1']);
     });
 
     test('should sort IPv6 addresses after IPv4 addresses', () {
-      expect(rankIpAddresses(['fe80::1%3', '10.0.0.2', '192.168.1.1'], null), [
-        '10.0.0.2',
-        '192.168.1.1',
-        'fe80::1%3',
-      ]);
+      expect(
+        rankIpAddresses(['fe80::1%3', '10.0.0.2', '192.168.1.1'], null),
+        ['10.0.0.2', '192.168.1.1', 'fe80::1%3'],
+      );
     });
   });
 }

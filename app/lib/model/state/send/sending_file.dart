@@ -14,8 +14,7 @@ class SendingFile with SendingFileMappable {
   final AssetEntity? asset; // for thumbnails
   final String? path; // android, iOS, desktop
   final List<int>? bytes; // web
-  final String?
-  errorMessage; // when failed; the live status is tracked in fileTransferProvider
+  final String? errorMessage; // when failed; the live status is tracked in fileTransferProvider
 
   const SendingFile({
     required this.file,

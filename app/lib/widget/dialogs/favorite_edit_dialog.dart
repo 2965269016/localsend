@@ -19,7 +19,10 @@ class FavoriteEditDialog extends StatefulWidget {
   final FavoriteDevice? favorite;
   final Device? prefilledDevice;
 
-  const FavoriteEditDialog({this.favorite, this.prefilledDevice});
+  const FavoriteEditDialog({
+    this.favorite,
+    this.prefilledDevice,
+  });
 
   @override
   State<FavoriteEditDialog> createState() => _FavoriteEditDialogState();
@@ -37,16 +40,12 @@ class _FavoriteEditDialogState extends State<FavoriteEditDialog> with Refena {
   void initState() {
     super.initState();
 
-    _ipController.text =
-        widget.prefilledDevice?.ip ?? widget.favorite?.ip ?? '';
-    _aliasController.text =
-        widget.prefilledDevice?.alias ?? widget.favorite?.alias ?? '';
+    _ipController.text = widget.prefilledDevice?.ip ?? widget.favorite?.ip ?? '';
+    _aliasController.text = widget.prefilledDevice?.alias ?? widget.favorite?.alias ?? '';
 
     ensureRef((ref) {
       _portController.text =
-          widget.prefilledDevice?.port.toString() ??
-          widget.favorite?.port.toString() ??
-          ref.read(settingsProvider).port.toString();
+          widget.prefilledDevice?.port.toString() ?? widget.favorite?.port.toString() ?? ref.read(settingsProvider).port.toString();
     });
   }
 
@@ -61,11 +60,7 @@ class _FavoriteEditDialogState extends State<FavoriteEditDialog> with Refena {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(
-        widget.favorite != null
-            ? t.dialogs.favoriteEditDialog.titleEdit
-            : t.dialogs.favoriteEditDialog.titleAdd,
-      ),
+      title: Text(widget.favorite != null ? t.dialogs.favoriteEditDialog.titleEdit : t.dialogs.favoriteEditDialog.titleAdd),
       content: SingleChildScrollView(
         scrollDirection: Axis.vertical,
         child: Column(
@@ -86,8 +81,7 @@ class _FavoriteEditDialogState extends State<FavoriteEditDialog> with Refena {
             const SizedBox(height: 5),
             TextFormField(
               controller: _ipController,
-              autofocus:
-                  widget.favorite == null && widget.prefilledDevice == null,
+              autofocus: widget.favorite == null && widget.prefilledDevice == null,
               enabled: !_fetching,
             ),
             const SizedBox(height: 16),
@@ -112,13 +106,7 @@ class _FavoriteEditDialogState extends State<FavoriteEditDialog> with Refena {
                   );
 
                   if (context.mounted && result == true) {
-                    await context.ref
-                        .redux(favoritesProvider)
-                        .dispatchAsync(
-                          RemoveFavoriteAction(
-                            deviceFingerprint: widget.favorite!.fingerprint,
-                          ),
-                        );
+                    await context.ref.redux(favoritesProvider).dispatchAsync(RemoveFavoriteAction(deviceFingerprint: widget.favorite!.fingerprint));
                     if (context.mounted) {
                       context.pop();
                     }
@@ -133,12 +121,7 @@ class _FavoriteEditDialogState extends State<FavoriteEditDialog> with Refena {
                 padding: const EdgeInsets.only(top: 10),
                 child: Row(
                   children: [
-                    Text(
-                      t.general.error,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.warning,
-                      ),
-                    ),
+                    Text(t.general.error, style: TextStyle(color: Theme.of(context).colorScheme.warning)),
                     if (_error != null) ...[
                       const SizedBox(width: 5),
                       InkWell(
@@ -150,11 +133,7 @@ class _FavoriteEditDialogState extends State<FavoriteEditDialog> with Refena {
                         },
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 5),
-                          child: Icon(
-                            Icons.info,
-                            color: Theme.of(context).colorScheme.warning,
-                            size: 20,
-                          ),
+                          child: Icon(Icons.info, color: Theme.of(context).colorScheme.warning, size: 20),
                         ),
                       ),
                     ],
@@ -179,10 +158,7 @@ class _FavoriteEditDialogState extends State<FavoriteEditDialog> with Refena {
 
                   final port = int.tryParse(_portController.text);
                   if (port == null || port < 1 || port > 65535) {
-                    setState(
-                      () =>
-                          _portError = t.dialogs.favoriteEditDialog.invalidPort,
-                    );
+                    setState(() => _portError = t.dialogs.favoriteEditDialog.invalidPort);
                     return;
                   }
                   setState(() => _portError = null);
@@ -203,9 +179,7 @@ class _FavoriteEditDialogState extends State<FavoriteEditDialog> with Refena {
                               ip: _ipController.text,
                               port: port,
                               alias: trimmedNewAlias,
-                              customAlias:
-                                  existingFavorite.customAlias ||
-                                  trimmedNewAlias != existingFavorite.alias,
+                              customAlias: existingFavorite.customAlias || trimmedNewAlias != existingFavorite.alias,
                             ),
                           ),
                         );
@@ -221,16 +195,12 @@ class _FavoriteEditDialogState extends State<FavoriteEditDialog> with Refena {
                     });
 
                     try {
-                      final payload = ref
-                          .read(deviceFullInfoProvider)
-                          .toRegisterDto();
+                      final payload = ref.read(deviceFullInfoProvider).toRegisterDto();
                       final response = await ref
                           .read(httpProvider)
                           .discovery
                           .register(
-                            protocol: https
-                                ? ProtocolType.https
-                                : ProtocolType.http,
+                            protocol: https ? ProtocolType.https : ProtocolType.http,
                             ip: ip,
                             port: port,
                             payload: payload,
@@ -246,9 +216,7 @@ class _FavoriteEditDialogState extends State<FavoriteEditDialog> with Refena {
                                 fingerprint: response.body.token,
                                 ip: _ipController.text,
                                 port: port,
-                                alias: name.isEmpty
-                                    ? response.body.alias
-                                    : name,
+                                alias: name.isEmpty ? response.body.alias : name,
                               ),
                             ),
                           );

@@ -19,24 +19,23 @@ import 'package:localsend_isolates/util/sleep.dart';
 import 'package:refena_flutter/refena_flutter.dart';
 import 'package:routerino/routerino.dart';
 
-final settingsTabControllerProvider =
-    ReduxProvider<SettingsTabController, SettingsTabVm>((ref) {
-      final settings = ref.notifier(settingsProvider);
-      final server = ref.notifier(serverProvider);
-      final isolateController = ref.notifier(parentIsolateProvider);
-      final localIpService = ref.notifier(localIpProvider);
-      final initialDeviceInfo = ref.read(deviceInfoProvider);
-      final supportsDynamicColors = ref.read(dynamicColorsProvider) != null;
+final settingsTabControllerProvider = ReduxProvider<SettingsTabController, SettingsTabVm>((ref) {
+  final settings = ref.notifier(settingsProvider);
+  final server = ref.notifier(serverProvider);
+  final isolateController = ref.notifier(parentIsolateProvider);
+  final localIpService = ref.notifier(localIpProvider);
+  final initialDeviceInfo = ref.read(deviceInfoProvider);
+  final supportsDynamicColors = ref.read(dynamicColorsProvider) != null;
 
-      return SettingsTabController(
-        settingsService: settings,
-        serverNotifier: server,
-        isolateController: isolateController,
-        localIpService: localIpService,
-        initialDeviceInfo: initialDeviceInfo,
-        supportsDynamicColors: supportsDynamicColors,
-      );
-    });
+  return SettingsTabController(
+    settingsService: settings,
+    serverNotifier: server,
+    isolateController: isolateController,
+    localIpService: localIpService,
+    initialDeviceInfo: initialDeviceInfo,
+    supportsDynamicColors: supportsDynamicColors,
+  );
+});
 
 class SettingsTabController extends ReduxNotifier<SettingsTabVm> {
   final SettingsService _settingsService;
@@ -64,36 +63,22 @@ class SettingsTabController extends ReduxNotifier<SettingsTabVm> {
   SettingsTabVm init() {
     return SettingsTabVm(
       advanced: _settingsService.state.advancedSettings,
-      aliasController: TextEditingController(
-        text: _settingsService.state.alias,
-      ),
-      deviceModelController: TextEditingController(
-        text: _initialDeviceInfo.deviceModel,
-      ),
-      portController: TextEditingController(
-        text: _settingsService.state.port.toString(),
-      ),
-      timeoutController: TextEditingController(
-        text: _settingsService.state.discoveryTimeout.toString(),
-      ),
-      multicastController: TextEditingController(
-        text: _settingsService.state.multicastGroup,
-      ),
+      aliasController: TextEditingController(text: _settingsService.state.alias),
+      deviceModelController: TextEditingController(text: _initialDeviceInfo.deviceModel),
+      portController: TextEditingController(text: _settingsService.state.port.toString()),
+      timeoutController: TextEditingController(text: _settingsService.state.discoveryTimeout.toString()),
+      multicastController: TextEditingController(text: _settingsService.state.multicastGroup),
       settings: _settingsService.state,
       serverState: _serverService.state,
       deviceInfo: _initialDeviceInfo,
-      colorModes: _supportsDynamicColors
-          ? ColorMode.values
-          : ColorMode.values.where((e) => e != ColorMode.system).toList(),
+      colorModes: _supportsDynamicColors ? ColorMode.values : ColorMode.values.where((e) => e != ColorMode.system).toList(),
       autoStart: false,
       autoStartLaunchHidden: false,
       showInContextMenu: false,
       softwareRendering: false,
       onChangeTheme: (context, theme) async {
         await _settingsService.setTheme(theme);
-        await sleepAsync(
-          500,
-        ); // workaround: brightness takes some time to be updated
+        await sleepAsync(500); // workaround: brightness takes some time to be updated
         if (context.mounted) {
           await updateSystemOverlayStyle(context);
         }
@@ -102,9 +87,7 @@ class SettingsTabController extends ReduxNotifier<SettingsTabVm> {
         if (colorMode == ColorMode.custom) {
           final color = await showDialog<Color>(
             context: context,
-            builder: (_) => CustomColorDialog(
-              initialColor: _settingsService.state.customColor,
-            ),
+            builder: (_) => CustomColorDialog(initialColor: _settingsService.state.customColor),
           );
           if (color == null) {
             return;
@@ -125,9 +108,7 @@ class SettingsTabController extends ReduxNotifier<SettingsTabVm> {
         if (state.autoStart) {
           success = await disableAutoStart();
         } else {
-          success = await enableAutoStart(
-            startHidden: state.autoStartLaunchHidden,
-          );
+          success = await enableAutoStart(startHidden: state.autoStartLaunchHidden);
         }
 
         if (success) {
@@ -136,13 +117,9 @@ class SettingsTabController extends ReduxNotifier<SettingsTabVm> {
       },
       onToggleAutoStartLaunchHidden: (context) async {
         if (state.autoStart) {
-          final success = await enableAutoStart(
-            startHidden: !state.autoStartLaunchHidden,
-          );
+          final success = await enableAutoStart(startHidden: !state.autoStartLaunchHidden);
           if (success) {
-            redux.dispatch(
-              _SetAutoStartLaunchHiddenAction(!state.autoStartLaunchHidden),
-            );
+            redux.dispatch(_SetAutoStartLaunchHiddenAction(!state.autoStartLaunchHidden));
           }
         }
       },
@@ -177,12 +154,8 @@ class SettingsTabController extends ReduxNotifier<SettingsTabVm> {
             state.portController.text = newServerState.port.toString();
             await _settingsService.setAlias(newServerState.alias);
             await _settingsService.setPort(newServerState.port);
-            external(
-              _isolateController,
-            ).dispatch(IsolateDiscoveryRestartAction());
-            external(
-              _localIpService,
-            ).dispatchAsync(FetchLocalIpAction()); // ignore: unawaited_futures
+            external(_isolateController).dispatch(IsolateDiscoveryRestartAction());
+            external(_localIpService).dispatchAsync(FetchLocalIpAction()); // ignore: unawaited_futures
           }
         } catch (e) {
           // ignore: use_build_context_synchronously
@@ -216,8 +189,7 @@ class SettingsTabController extends ReduxNotifier<SettingsTabVm> {
   }
 }
 
-class _SettingsTabInitAction
-    extends AsyncReduxAction<SettingsTabController, SettingsTabVm> {
+class _SettingsTabInitAction extends AsyncReduxAction<SettingsTabController, SettingsTabVm> {
   @override
   Future<SettingsTabVm> reduce() async {
     dispatch(_SettingsTabWatchAction());
@@ -234,8 +206,7 @@ class _SettingsTabInitAction
   }
 }
 
-class _SettingsTabWatchAction
-    extends WatchAction<SettingsTabController, SettingsTabVm> {
+class _SettingsTabWatchAction extends WatchAction<SettingsTabController, SettingsTabVm> {
   @override
   SettingsTabVm reduce() {
     return state.copyWith(
@@ -246,8 +217,7 @@ class _SettingsTabWatchAction
   }
 }
 
-class SetAdvancedAction
-    extends ReduxAction<SettingsTabController, SettingsTabVm> {
+class SetAdvancedAction extends ReduxAction<SettingsTabController, SettingsTabVm> {
   final bool advanced;
 
   SetAdvancedAction(this.advanced);
@@ -258,8 +228,7 @@ class SetAdvancedAction
   }
 }
 
-class _SetAutoStartAction
-    extends ReduxAction<SettingsTabController, SettingsTabVm> {
+class _SetAutoStartAction extends ReduxAction<SettingsTabController, SettingsTabVm> {
   final bool enabled;
 
   _SetAutoStartAction(this.enabled);
@@ -270,8 +239,7 @@ class _SetAutoStartAction
   }
 }
 
-class _SetAutoStartLaunchHiddenAction
-    extends ReduxAction<SettingsTabController, SettingsTabVm> {
+class _SetAutoStartLaunchHiddenAction extends ReduxAction<SettingsTabController, SettingsTabVm> {
   final bool enabled;
 
   _SetAutoStartLaunchHiddenAction(this.enabled);
@@ -282,8 +250,7 @@ class _SetAutoStartLaunchHiddenAction
   }
 }
 
-class _SetShowInContextMenuAction
-    extends ReduxAction<SettingsTabController, SettingsTabVm> {
+class _SetShowInContextMenuAction extends ReduxAction<SettingsTabController, SettingsTabVm> {
   final bool enabled;
 
   _SetShowInContextMenuAction(this.enabled);
@@ -294,8 +261,7 @@ class _SetShowInContextMenuAction
   }
 }
 
-class _SetSoftwareRenderingAction
-    extends ReduxAction<SettingsTabController, SettingsTabVm> {
+class _SetSoftwareRenderingAction extends ReduxAction<SettingsTabController, SettingsTabVm> {
   final bool enabled;
 
   _SetSoftwareRenderingAction(this.enabled);

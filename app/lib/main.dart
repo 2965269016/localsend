@@ -27,14 +27,21 @@ Future<void> main(List<String> args) async {
   try {
     container = await preInit(args);
   } catch (e, stackTrace) {
-    showInitErrorApp(error: e, stackTrace: stackTrace);
+    showInitErrorApp(
+      error: e,
+      stackTrace: stackTrace,
+    );
     return;
   }
 
   runApp(
     RefenaScope.withContainer(
       container: container,
-      child: SDTFScope(child: TranslationProvider(child: const LocalSendApp())),
+      child: SDTFScope(
+        child: TranslationProvider(
+          child: const LocalSendApp(),
+        ),
+      ),
     ),
   );
 }
@@ -46,10 +53,7 @@ class LocalSendApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final ref = context.ref;
     final (themeMode, colorMode, customColor) = ref.watch(
-      settingsProvider.select(
-        (settings) =>
-            (settings.theme, settings.colorMode, settings.customColor),
-      ),
+      settingsProvider.select((settings) => (settings.theme, settings.colorMode, settings.customColor)),
     );
     final dynamicColors = ref.watch(dynamicColorsProvider);
     return TrayWatcher(
@@ -59,27 +63,20 @@ class LocalSendApp extends StatelessWidget {
             switch (state) {
               case AppLifecycleState.resumed:
                 ref.redux(localIpProvider).dispatch(InitLocalIpAction());
-                if (checkPlatform([
-                  TargetPlatform.iOS,
-                  TargetPlatform.android,
-                ])) {
+                if (checkPlatform([TargetPlatform.iOS, TargetPlatform.android])) {
                   // The OS may have invalidated the sockets of the suspended app without any error ever reaching the accept loop.
                   // ignore: discarded_futures
                   ref.notifier(serverProvider).ensureRunning();
                 }
                 if (checkPlatform([TargetPlatform.iOS])) {
                   // The multicast sockets die the same silent way but cannot be probed, so always rebind them.
-                  ref
-                      .redux(parentIsolateProvider)
-                      .dispatch(IsolateDiscoveryRestartAction());
+                  ref.redux(parentIsolateProvider).dispatch(IsolateDiscoveryRestartAction());
                 }
                 break;
               case AppLifecycleState.detached:
                 // The main isolate is only exited when all child isolates are exited.
                 // https://github.com/localsend/localsend/issues/1568
-                ref
-                    .redux(parentIsolateProvider)
-                    .dispatch(IsolateDisposeAction());
+                ref.redux(parentIsolateProvider).dispatch(IsolateDisposeAction());
                 break;
               default:
                 break;
@@ -92,27 +89,16 @@ class LocalSendApp extends StatelessWidget {
               supportedLocales: AppLocaleUtils.supportedLocales,
               localizationsDelegates: GlobalMaterialLocalizations.delegates,
               debugShowCheckedModeBanner: false,
-              theme: getTheme(
-                colorMode,
-                customColor,
-                Brightness.light,
-                dynamicColors,
-              ),
-              darkTheme: getTheme(
-                colorMode,
-                customColor,
-                Brightness.dark,
-                dynamicColors,
-              ),
-              themeMode: colorMode == ColorMode.oled
-                  ? ThemeMode.dark
-                  : themeMode,
-              builder: (context, child) =>
-                  WindowBrightnessWatcher(child: child!),
+              theme: getTheme(colorMode, customColor, Brightness.light, dynamicColors),
+              darkTheme: getTheme(colorMode, customColor, Brightness.dark, dynamicColors),
+              themeMode: colorMode == ColorMode.oled ? ThemeMode.dark : themeMode,
+              builder: (context, child) => WindowBrightnessWatcher(child: child!),
               navigatorKey: context.read(navigationProvider).key,
               home: RouterinoHome(
-                builder: () =>
-                    const HomePage(initialTab: HomeTab.receive, appStart: true),
+                builder: () => const HomePage(
+                  initialTab: HomeTab.receive,
+                  appStart: true,
+                ),
               ),
             ),
           ),

@@ -12,8 +12,7 @@ import 'package:localsend_app/util/user_agent_analyzer.dart';
 import 'package:localsend_isolates/isolate.dart';
 import 'package:localsend_isolates/model/dto/file_dto.dart';
 import 'package:localsend_isolates/model/file_type.dart';
-import 'package:localsend_isolates/util/android_channel.dart'
-    as isolate_android_channel;
+import 'package:localsend_isolates/util/android_channel.dart' as isolate_android_channel;
 import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
@@ -33,9 +32,7 @@ class SendController {
   /// Builds the [WebDownloadState] for the given [files].
   /// Files that only exist in memory (e.g. text messages) are materialized
   /// to the cache directory so the Rust server can stream them.
-  Future<WebDownloadState> buildWebDownloadState({
-    required List<CrossFile> files,
-  }) async {
+  Future<WebDownloadState> buildWebDownloadState({required List<CrossFile> files}) async {
     final currentWebDownloadState = server.getStateOrNull()?.webDownloadState;
 
     return WebDownloadState(
@@ -49,10 +46,7 @@ class SendController {
             if (path == null && file.bytes != null) {
               // The Rust server streams file content from disk, so in-memory
               // bytes (text messages, clipboard content) are written to a temp file.
-              final tempPath = p.join(
-                await getCacheDirectory(),
-                'web-download-$id',
-              );
+              final tempPath = p.join(await getCacheDirectory(), 'web-download-$id');
               await File(tempPath).writeAsBytes(file.bytes!);
               path = tempPath;
             }
@@ -66,11 +60,8 @@ class SendController {
                   size: file.size,
                   fileType: file.fileType,
                   hash: null,
-                  preview: files.length == 1 && file.fileType == FileType.text
-                      ? createMessagePreview(file.bytes)
-                      : null,
-                  metadata:
-                      file.lastModified != null || file.lastAccessed != null
+                  preview: files.length == 1 && file.fileType == FileType.text ? createMessagePreview(file.bytes) : null,
+                  metadata: file.lastModified != null || file.lastAccessed != null
                       ? FileMetadata(
                           lastModified: file.lastModified,
                           lastAccessed: file.lastAccessed,
@@ -85,9 +76,7 @@ class SendController {
           }),
         ),
       ),
-      autoAccept:
-          currentWebDownloadState?.autoAccept ??
-          server.ref.read(settingsProvider).shareViaLinkAutoAccept,
+      autoAccept: currentWebDownloadState?.autoAccept ?? server.ref.read(settingsProvider).shareViaLinkAutoAccept,
     );
   }
 
@@ -98,14 +87,7 @@ class SendController {
     final webDownloadState = server.getStateOrNull()?.webDownloadState;
     if (webDownloadState == null) {
       // should not happen: web download events are only emitted when web download was configured
-      server.ref
-          .redux(parentIsolateProvider)
-          .dispatch(
-            IsolateHttpServerPrepareDownloadDecisionAction(
-              sessionId: event.sessionId,
-              accept: false,
-            ),
-          );
+      server.ref.redux(parentIsolateProvider).dispatch(IsolateHttpServerPrepareDownloadDecisionAction(sessionId: event.sessionId, accept: false));
       return;
     }
 
@@ -137,11 +119,7 @@ class SendController {
     final String? filePath;
     final int? fileDescriptor;
     try {
-      final path = server
-          .getStateOrNull()
-          ?.webDownloadState
-          ?.files[event.fileId]
-          ?.path;
+      final path = server.getStateOrNull()?.webDownloadState?.files[event.fileId]?.path;
       if (path == null) {
         // should not happen: the Rust server only emits events for offered files
         throw StateError('No path for web download file ${event.fileId}');
@@ -149,28 +127,15 @@ class SendController {
 
       if (path.startsWith('content://')) {
         filePath = null;
-        fileDescriptor = await isolate_android_channel.getFileDescriptorAndroid(
-          uri: path,
-        );
+        fileDescriptor = await isolate_android_channel.getFileDescriptorAndroid(uri: path);
       } else {
         filePath = path;
         fileDescriptor = null;
       }
     } catch (e, st) {
-      _logger.severe(
-        'Failed to resolve source for web download file ${event.fileId}',
-        e,
-        st,
-      );
+      _logger.severe('Failed to resolve source for web download file ${event.fileId}', e, st);
       // Unblock the web client's request waiting for the content source.
-      server.ref
-          .redux(parentIsolateProvider)
-          .dispatch(
-            IsolateHttpServerFailFileDownloadAction(
-              sessionId: event.sessionId,
-              fileId: event.fileId,
-            ),
-          );
+      server.ref.redux(parentIsolateProvider).dispatch(IsolateHttpServerFailFileDownloadAction(sessionId: event.sessionId, fileId: event.fileId));
       return;
     }
 
@@ -187,10 +152,7 @@ class SendController {
   }
 
   void acceptRequest(String sessionId) {
-    final session = server
-        .getStateOrNull()
-        ?.webDownloadState
-        ?.sessions[sessionId];
+    final session = server.getStateOrNull()?.webDownloadState?.sessions[sessionId];
     if (session == null || !session.pending) {
       return;
     }
@@ -204,21 +166,11 @@ class SendController {
       ),
     );
 
-    server.ref
-        .redux(parentIsolateProvider)
-        .dispatch(
-          IsolateHttpServerPrepareDownloadDecisionAction(
-            sessionId: sessionId,
-            accept: true,
-          ),
-        );
+    server.ref.redux(parentIsolateProvider).dispatch(IsolateHttpServerPrepareDownloadDecisionAction(sessionId: sessionId, accept: true));
   }
 
   void declineRequest(String sessionId) {
-    final session = server
-        .getStateOrNull()
-        ?.webDownloadState
-        ?.sessions[sessionId];
+    final session = server.getStateOrNull()?.webDownloadState?.sessions[sessionId];
     if (session == null || !session.pending) {
       return;
     }
@@ -228,21 +180,13 @@ class SendController {
         (webDownload) => webDownload.copyWith(
           sessions: {
             for (final entry in webDownload.sessions.entries)
-              if (entry.key != sessionId)
-                entry.key: entry.value, // remove session
+              if (entry.key != sessionId) entry.key: entry.value, // remove session
           },
         ),
       ),
     );
 
-    server.ref
-        .redux(parentIsolateProvider)
-        .dispatch(
-          IsolateHttpServerPrepareDownloadDecisionAction(
-            sessionId: sessionId,
-            accept: false,
-          ),
-        );
+    server.ref.redux(parentIsolateProvider).dispatch(IsolateHttpServerPrepareDownloadDecisionAction(sessionId: sessionId, accept: false));
   }
 }
 
@@ -272,7 +216,11 @@ extension on WebDownloadState {
     required WebDownloadSession Function(WebDownloadSession oldSession) update,
   }) {
     return copyWith(
-      sessions: {...sessions}..update(sessionId, (session) => update(session)),
+      sessions: {...sessions}
+        ..update(
+          sessionId,
+          (session) => update(session),
+        ),
     );
   }
 }

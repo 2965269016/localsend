@@ -40,11 +40,7 @@ void main() {
           ),
         ],
         child: MaterialApp(
-          theme: ThemeData(
-            inputDecorationTheme: const InputDecorationTheme(
-              fillColor: Colors.grey,
-            ),
-          ),
+          theme: ThemeData(inputDecorationTheme: const InputDecorationTheme(fillColor: Colors.grey)),
           home: const SelectedFilesPage(),
         ),
       ),
@@ -58,25 +54,16 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets(
-    'large clipboard text stays editable without laying out the full content',
-    (tester) async {
-      final text = 'a' * 105000;
-      await pumpSelection(tester, text);
-      expect(find.textContaining(text), findsNothing);
-      expect(find.textContaining('"aaa'), findsOneWidget);
-      expect(find.byIcon(Icons.edit), findsOneWidget);
-      expect(tester.takeException(), isNull);
+  testWidgets('large clipboard text stays editable without laying out the full content', (tester) async {
+    final text = 'a' * 105000;
+    await pumpSelection(tester, text);
+    expect(find.textContaining(text), findsNothing);
+    expect(find.textContaining('"aaa'), findsOneWidget);
+    expect(find.byIcon(Icons.edit), findsOneWidget);
+    expect(tester.takeException(), isNull);
 
-      await tester.tap(find.byIcon(Icons.edit));
-      await tester.pumpAndSettle();
-      expect(
-        tester
-            .widget<TextFormField>(find.byType(TextFormField))
-            .controller!
-            .text,
-        text,
-      );
-    },
-  );
+    await tester.tap(find.byIcon(Icons.edit));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextFormField>(find.byType(TextFormField)).controller!.text, text);
+  });
 }

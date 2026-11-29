@@ -7,8 +7,7 @@ import 'package:path_provider/path_provider.dart' as path;
 Future<String> getDefaultDestinationDirectory() async {
   switch (defaultTargetPlatform) {
     case TargetPlatform.android:
-      return await getDownloadsDirectoryAndroid() ??
-          '/storage/emulated/0/Download';
+      return await getDownloadsDirectoryAndroid() ?? '/storage/emulated/0/Download';
     case TargetPlatform.iOS:
       return (await path.getApplicationDocumentsDirectory()).path;
     case TargetPlatform.linux:
@@ -18,9 +17,7 @@ Future<String> getDefaultDestinationDirectory() async {
       var downloadDir = await path.getDownloadsDirectory();
       if (downloadDir == null) {
         if (defaultTargetPlatform == TargetPlatform.windows) {
-          downloadDir = Directory(
-            '${Platform.environment['HOMEPATH']}/Downloads',
-          );
+          downloadDir = Directory('${Platform.environment['HOMEPATH']}/Downloads');
           if (!downloadDir.existsSync()) {
             downloadDir = Directory(Platform.environment['HOMEPATH']!);
           }

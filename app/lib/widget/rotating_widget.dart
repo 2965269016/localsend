@@ -36,8 +36,7 @@ class RotatingWidgetState extends State<RotatingWidget> {
   }
 
   void _updateAnglePerTick() {
-    _anglePerTick =
-        _maxRadians / (widget.duration.inMilliseconds / _tickDuration);
+    _anglePerTick = _maxRadians / (widget.duration.inMilliseconds / _tickDuration);
     if (widget.reverse) {
       _anglePerTick = -_anglePerTick;
     }
@@ -61,6 +60,9 @@ class RotatingWidgetState extends State<RotatingWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return Transform.rotate(angle: _angle, child: widget.child);
+    return Transform.rotate(
+      angle: _angle,
+      child: widget.child,
+    );
   }
 }

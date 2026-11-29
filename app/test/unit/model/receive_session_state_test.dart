@@ -17,14 +17,7 @@ ReceiveSessionState _session(List<FileDto> files) => ReceiveSessionState(
   senderAlias: 'Nearby device',
   files: {
     for (final file in files)
-      file.id: ReceivingFile(
-        file: file,
-        token: null,
-        desiredName: null,
-        path: null,
-        savedToGallery: false,
-        errorMessage: null,
-      ),
+      file.id: ReceivingFile(file: file, token: null, desiredName: null, path: null, savedToGallery: false, errorMessage: null),
   },
   startTime: null,
   endTime: null,
@@ -62,12 +55,7 @@ void main() {
   });
 
   test('oversized previews from older peers use the file transfer flow', () {
-    for (final text in [
-      'a' * (_previewLimit + 1),
-      'a' * 105000,
-      '中' * 6000,
-      '👋' * 5000,
-    ]) {
+    for (final text in ['a' * (_previewLimit + 1), 'a' * 105000, '中' * 6000, '👋' * 5000]) {
       final session = _session([_text(text)]);
       expect(session.message, isNull);
       expect(session.isMessageRequest, isTrue);
@@ -75,38 +63,21 @@ void main() {
     }
   });
 
-  test(
-    'a peer cannot bypass the preview limit by claiming a small file size',
-    () {
-      expect(_session([_text('中' * 6000, size: 1)]).message, isNull);
-    },
-  );
+  test('a peer cannot bypass the preview limit by claiming a small file size', () {
+    expect(_session([_text('中' * 6000, size: 1)]).message, isNull);
+  });
 
   test('a large text file with a short preview is still a file', () {
-    expect(
-      _session([_text('preview', size: 42 * 1024 * 1024)]).message,
-      isNull,
-    );
+    expect(_session([_text('preview', size: 42 * 1024 * 1024)]).message, isNull);
   });
 
   test('multiple text files are never treated as an inline message', () {
     expect(_session([_text('one'), _text('two', id: 'other')]).message, isNull);
-    expect(
-      _session([_text('one'), _text('two', id: 'other')]).isMessageRequest,
-      isFalse,
-    );
+    expect(_session([_text('one'), _text('two', id: 'other')]).isMessageRequest, isFalse);
   });
 
   test('a text file without a preview is not a message request', () {
-    final file = FileDto(
-      id: 'file',
-      fileName: 'file.txt',
-      size: 3,
-      fileType: FileType.text,
-      hash: null,
-      preview: null,
-      metadata: null,
-    );
+    final file = FileDto(id: 'file', fileName: 'file.txt', size: 3, fileType: FileType.text, hash: null, preview: null, metadata: null);
     expect(_session([file]).isMessageRequest, isFalse);
   });
 }

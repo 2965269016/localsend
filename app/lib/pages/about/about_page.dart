@@ -24,7 +24,9 @@ class AboutPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final primaryColor = Theme.of(context).colorScheme.primary;
     return Scaffold(
-      appBar: AppBar(title: Text(t.aboutPage.title)),
+      appBar: AppBar(
+        title: Text(t.aboutPage.title),
+      ),
       body: ResponsiveListView(
         padding: const EdgeInsets.symmetric(horizontal: 15),
         children: [
@@ -46,10 +48,7 @@ class AboutPage extends StatelessWidget {
           const SizedBox(height: 10),
           Text(t.aboutPage.description.join('\n\n')),
           const SizedBox(height: 20),
-          Text(
-            t.aboutPage.author,
-            style: const TextStyle(fontWeight: FontWeight.bold),
-          ),
+          Text(t.aboutPage.author, style: const TextStyle(fontWeight: FontWeight.bold)),
           Text.rich(
             _buildContributor(
               label: 'Tien Do Nam (@Tienisto)',
@@ -57,20 +56,17 @@ class AboutPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 20),
-          Text(
-            t.aboutPage.contributors,
-            style: const TextStyle(fontWeight: FontWeight.bold),
-          ),
+          Text(t.aboutPage.contributors, style: const TextStyle(fontWeight: FontWeight.bold)),
           ..._contributors.map((contributor) {
             return Text.rich(
-              _buildContributor(label: contributor, primaryColor: primaryColor),
+              _buildContributor(
+                label: contributor,
+                primaryColor: primaryColor,
+              ),
             );
           }),
           const SizedBox(height: 20),
-          Text(
-            t.aboutPage.packagers,
-            style: const TextStyle(fontWeight: FontWeight.bold),
-          ),
+          Text(t.aboutPage.packagers, style: const TextStyle(fontWeight: FontWeight.bold)),
           Table(
             columnWidths: const {
               0: IntrinsicColumnWidth(),
@@ -86,13 +82,15 @@ class AboutPage extends StatelessWidget {
                     ),
                     Text.rich(
                       TextSpan(
-                        children: e.value.mapIndexed((index, translator) {
-                          return _buildContributor(
-                            label: translator,
-                            primaryColor: primaryColor,
-                            newLine: index != 0,
-                          );
-                        }).toList(),
+                        children: e.value.mapIndexed(
+                          (index, translator) {
+                            return _buildContributor(
+                              label: translator,
+                              primaryColor: primaryColor,
+                              newLine: index != 0,
+                            );
+                          },
+                        ).toList(),
                       ),
                     ),
                   ],
@@ -101,10 +99,7 @@ class AboutPage extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 20),
-          Text(
-            t.aboutPage.translators,
-            style: const TextStyle(fontWeight: FontWeight.bold),
-          ),
+          Text(t.aboutPage.translators, style: const TextStyle(fontWeight: FontWeight.bold)),
           Table(
             columnWidths: const {
               0: IntrinsicColumnWidth(),
@@ -120,13 +115,15 @@ class AboutPage extends StatelessWidget {
                     ),
                     Text.rich(
                       TextSpan(
-                        children: e.value.mapIndexed((index, translator) {
-                          return _buildContributor(
-                            label: translator,
-                            primaryColor: primaryColor,
-                            newLine: index != 0,
-                          );
-                        }).toList(),
+                        children: e.value.mapIndexed(
+                          (index, translator) {
+                            return _buildContributor(
+                              label: translator,
+                              primaryColor: primaryColor,
+                              newLine: index != 0,
+                            );
+                          },
+                        ).toList(),
                       ),
                     ),
                   ],
@@ -146,27 +143,19 @@ class AboutPage extends StatelessWidget {
               ),
               TextButton(
                 onPressed: () async {
-                  await launchUrl(
-                    Uri.parse('https://github.com/localsend/localsend'),
-                    mode: LaunchMode.externalApplication,
-                  );
+                  await launchUrl(Uri.parse('https://github.com/localsend/localsend'), mode: LaunchMode.externalApplication);
                 },
                 child: const Text('Source Code (Github)'),
               ),
               TextButton(
                 onPressed: () async {
-                  await launchUrl(
-                    Uri.parse('https://codeberg.org/localsend/localsend'),
-                    mode: LaunchMode.externalApplication,
-                  );
+                  await launchUrl(Uri.parse('https://codeberg.org/localsend/localsend'), mode: LaunchMode.externalApplication);
                 },
                 child: const Text('Source Code (Codeberg)'),
               ),
               TextButton(
                 onPressed: () async {
-                  await launchUrl(
-                    Uri.parse('https://www.apache.org/licenses/LICENSE-2.0'),
-                  );
+                  await launchUrl(Uri.parse('https://www.apache.org/licenses/LICENSE-2.0'));
                 },
                 child: const Text('Apache License 2.0'),
               ),
@@ -192,11 +181,7 @@ class AboutPage extends StatelessWidget {
 }
 
 /// Displays the contributor name and links to their github profile.
-InlineSpan _buildContributor({
-  required String label,
-  required Color primaryColor,
-  bool newLine = false,
-}) {
+InlineSpan _buildContributor({required String label, required Color primaryColor, bool newLine = false}) {
   final newLineStr = newLine ? '\n' : '';
 
   if (label.startsWith('@')) {
@@ -206,10 +191,7 @@ InlineSpan _buildContributor({
       style: TextStyle(color: primaryColor),
       recognizer: TapGestureRecognizer()
         ..onTap = () async {
-          await launchUrl(
-            Uri.parse('https://github.com/${label.substring(1)}'),
-            mode: LaunchMode.externalApplication,
-          );
+          await launchUrl(Uri.parse('https://github.com/${label.substring(1)}'), mode: LaunchMode.externalApplication);
         },
     );
   }
@@ -228,10 +210,7 @@ InlineSpan _buildContributor({
           style: TextStyle(color: primaryColor),
           recognizer: TapGestureRecognizer()
             ..onTap = () async {
-              await launchUrl(
-                Uri.parse('https://github.com/$githubName'),
-                mode: LaunchMode.externalApplication,
-              );
+              await launchUrl(Uri.parse('https://github.com/$githubName'), mode: LaunchMode.externalApplication);
             },
         ),
       ],

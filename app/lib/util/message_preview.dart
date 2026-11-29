@@ -28,13 +28,9 @@ String? createMessagePreview(List<int>? bytes) {
 /// Decodes only the start of [bytes] for a single-line label,
 /// so large text never has to be decoded or laid out in full.
 String createMessageLabel(List<int> bytes) {
-  final label = const Utf8Decoder(
-    allowMalformed: true,
-  ).convert(bytes, 0, min(bytes.length, _labelBytes));
+  final label = const Utf8Decoder(allowMalformed: true).convert(bytes, 0, min(bytes.length, _labelBytes));
   // A character cut off at the end decodes to a replacement character.
-  final trimmed = bytes.length > _labelBytes && label.endsWith('�')
-      ? label.substring(0, label.length - 1)
-      : label;
+  final trimmed = bytes.length > _labelBytes && label.endsWith('�') ? label.substring(0, label.length - 1) : label;
   return bytes.length > _labelBytes ? '$trimmed…' : trimmed;
 }
 
@@ -72,8 +68,5 @@ String? extractMessagePreview(Iterable<FileDto> files) {
   }
   final file = files.first;
   final preview = file.preview!;
-  return file.size <= maxMessagePreviewBytes &&
-          isMessagePreviewWithinLimit(preview)
-      ? preview
-      : null;
+  return file.size <= maxMessagePreviewBytes && isMessagePreviewWithinLimit(preview) ? preview : null;
 }

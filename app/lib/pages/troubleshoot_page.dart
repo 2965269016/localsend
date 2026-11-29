@@ -19,7 +19,9 @@ class TroubleshootPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final settings = context.ref.watch(settingsProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(t.troubleshootPage.title)),
+      appBar: AppBar(
+        title: Text(t.troubleshootPage.title),
+      ),
       body: ResponsiveListView(
         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 30),
         children: [
@@ -28,9 +30,7 @@ class TroubleshootPage extends StatelessWidget {
           if (checkPlatformIsDesktop())
             _TroubleshootItem(
               symptomText: t.troubleshootPage.firewall.symptom,
-              solutionText: t.troubleshootPage.firewall.solution(
-                port: settings.port,
-              ),
+              solutionText: t.troubleshootPage.firewall.solution(port: settings.port),
               primaryButton: _FixButton(
                 label: t.troubleshootPage.fixButton,
                 onTapMap: {
@@ -50,9 +50,7 @@ class TroubleshootPage extends StatelessWidget {
                     adminPrivileges: false,
                     commands: ['wf'],
                   ),
-                  TargetPlatform.macOS: _NativeFixAction(
-                    () => macos_channel.openFirewallSettings(),
-                  ),
+                  TargetPlatform.macOS: _NativeFixAction(() => macos_channel.openFirewallSettings()),
                 },
               ),
             ),
@@ -100,24 +98,18 @@ class _TroubleshootItemState extends State<_TroubleshootItem> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                widget.symptomText,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
+              Text(widget.symptomText, style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 10),
               Text(t.troubleshootPage.solution),
               Text(widget.solutionText),
-              if (widget.primaryButton?.onTap != null ||
-                  widget.secondaryButton?.onTap != null) ...[
+              if (widget.primaryButton?.onTap != null || widget.secondaryButton?.onTap != null) ...[
                 const SizedBox(height: 10),
                 Wrap(
                   runSpacing: 10,
                   children: [
-                    if (widget.primaryButton?.onTap != null)
-                      widget.primaryButton!,
+                    if (widget.primaryButton?.onTap != null) widget.primaryButton!,
                     if (widget.secondaryButton?.onTap != null) ...[
-                      if (widget.primaryButton?.onTap != null)
-                        const SizedBox(width: 10),
+                      if (widget.primaryButton?.onTap != null) const SizedBox(width: 10),
                       widget.secondaryButton!,
                     ],
                     if (widget.primaryButton?.onTap?.commands != null) ...[
@@ -132,9 +124,7 @@ class _TroubleshootItemState extends State<_TroubleshootItem> {
                   ],
                 ),
                 AnimatedCrossFade(
-                  crossFadeState: _showCommands
-                      ? CrossFadeState.showSecond
-                      : CrossFadeState.showFirst,
+                  crossFadeState: _showCommands ? CrossFadeState.showSecond : CrossFadeState.showFirst,
                   duration: const Duration(milliseconds: 200),
                   firstChild: Container(),
                   secondChild: SelectionArea(
@@ -143,10 +133,7 @@ class _TroubleshootItemState extends State<_TroubleshootItem> {
                         ...?widget.primaryButton?.onTap?.commands?.map((cmd) {
                           return Padding(
                             padding: const EdgeInsets.only(top: 10),
-                            child: Text(
-                              cmd,
-                              style: const TextStyle(fontFamily: 'RobotoMono'),
-                            ),
+                            child: Text(cmd, style: const TextStyle(fontFamily: 'RobotoMono')),
                           );
                         }),
                       ],
@@ -167,8 +154,10 @@ class _FixButton extends StatelessWidget {
   final Map<TargetPlatform, _FixAction> onTapMap;
   final _FixAction? onTap;
 
-  _FixButton({required this.label, required this.onTapMap})
-    : onTap = onTapMap[defaultTargetPlatform];
+  _FixButton({
+    required this.label,
+    required this.onTapMap,
+  }) : onTap = onTapMap[defaultTargetPlatform];
 
   @override
   Widget build(BuildContext context) {
@@ -183,8 +172,7 @@ class _FixButton extends StatelessWidget {
         } else {
           await showDialog(
             context: context,
-            builder: (_) =>
-                NotAvailableOnPlatformDialog(platforms: onTapMap.keys.toList()),
+            builder: (_) => NotAvailableOnPlatformDialog(platforms: onTapMap.keys.toList()),
           );
         }
       },
@@ -205,7 +193,10 @@ class _CommandFixAction extends _FixAction {
   @override
   final List<String> commands;
 
-  _CommandFixAction({required this.adminPrivileges, required this.commands});
+  _CommandFixAction({
+    required this.adminPrivileges,
+    required this.commands,
+  });
 
   @override
   void runFix() async {

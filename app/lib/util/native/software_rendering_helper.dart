@@ -14,10 +14,7 @@ Future<bool> isSoftwareRenderingEnabled() async {
   }
 
   try {
-    return await _platformChannel.invokeMethod<bool>(
-          'isSoftwareRenderingEnabled',
-        ) ??
-        false;
+    return await _platformChannel.invokeMethod<bool>('isSoftwareRenderingEnabled') ?? false;
   } catch (e) {
     _logger.warning('Failed to read software rendering setting', e);
     return false;
@@ -32,11 +29,7 @@ Future<bool> setSoftwareRenderingEnabled(bool enabled) async {
   }
 
   try {
-    return await _platformChannel.invokeMethod<bool>(
-          'setSoftwareRenderingEnabled',
-          enabled,
-        ) ??
-        false;
+    return await _platformChannel.invokeMethod<bool>('setSoftwareRenderingEnabled', enabled) ?? false;
   } catch (e) {
     _logger.warning('Failed to write software rendering setting', e);
     return false;

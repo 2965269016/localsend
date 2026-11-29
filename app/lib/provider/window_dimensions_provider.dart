@@ -10,7 +10,10 @@ class WindowDimensions {
   final Offset position;
   final Size size;
 
-  WindowDimensions({required this.position, required this.size});
+  WindowDimensions({
+    required this.position,
+    required this.size,
+  });
 }
 
 final windowDimensionProvider = Provider<WindowDimensionsController>((ref) {
@@ -25,9 +28,7 @@ class WindowDimensionsController {
 
   WindowDimensionsController(this._service);
 
-  bool get _usesNativeWindowFrameAutosave =>
-      defaultTargetPlatform == TargetPlatform.macOS &&
-      !_service.isPortableMode();
+  bool get _usesNativeWindowFrameAutosave => defaultTargetPlatform == TargetPlatform.macOS && !_service.isPortableMode();
 
   /// Sets window position & size according to saved settings.
   Future<void> initDimensionsConfiguration() async {
@@ -41,27 +42,17 @@ class WindowDimensionsController {
     }
   }
 
-  Future<void> _restorePersistedDimensions({
-    required bool useSavedPlacement,
-  }) async {
+  Future<void> _restorePersistedDimensions({required bool useSavedPlacement}) async {
     final persistedDimensions = _service.getWindowLastDimensions();
-    if (useSavedPlacement &&
-        persistedDimensions != null &&
-        await isInScreenBounds(
-          persistedDimensions.position,
-          persistedDimensions.size,
-        )) {
+    if (useSavedPlacement && persistedDimensions != null && await isInScreenBounds(persistedDimensions.position, persistedDimensions.size)) {
       await _applyDimensions(persistedDimensions);
     } else {
       await _setDefaultDimensions();
     }
   }
 
-  Future<void> _restoreNativeDimensions({
-    required bool useSavedPlacement,
-  }) async {
-    final restored =
-        useSavedPlacement && await macos_channel.restoreWindowFrame();
+  Future<void> _restoreNativeDimensions({required bool useSavedPlacement}) async {
+    final restored = useSavedPlacement && await macos_channel.restoreWindowFrame();
     if (!restored) {
       // Migrate placement saved by earlier versions when AppKit has no saved frame.
       await _restorePersistedDimensions(useSavedPlacement: useSavedPlacement);
@@ -82,28 +73,17 @@ class WindowDimensionsController {
 
   Future<void> _setDefaultDimensions() async {
     final primaryDisplay = await ScreenRetriever.instance.getPrimaryDisplay();
-    final hasEnoughWidthForDefaultSize =
-        primaryDisplay.digestedSize.width >= 1200;
-    await WindowManager.instance.setSize(
-      hasEnoughWidthForDefaultSize ? _defaultSize : _minimalSize,
-    );
+    final hasEnoughWidthForDefaultSize = primaryDisplay.digestedSize.width >= 1200;
+    await WindowManager.instance.setSize(hasEnoughWidthForDefaultSize ? _defaultSize : _minimalSize);
     await WindowManager.instance.center();
   }
 
-  Future<bool> isInScreenBounds(
-    Offset windowPosition, [
-    Size? windowSize,
-  ]) async {
+  Future<bool> isInScreenBounds(Offset windowPosition, [Size? windowSize]) async {
     final displays = await ScreenRetriever.instance.getAllDisplays();
-    final sumWidth = displays.fold(
-      0.0,
-      (previousValue, element) => previousValue + element.digestedSize.width,
-    );
+    final sumWidth = displays.fold(0.0, (previousValue, element) => previousValue + element.digestedSize.width);
     final maxHeight = displays.fold(
       0.0,
-      (previousValue, element) => previousValue > element.digestedSize.height
-          ? previousValue
-          : element.digestedSize.height,
+      (previousValue, element) => previousValue > element.digestedSize.height ? previousValue : element.digestedSize.height,
     );
     final minX = displays.fold(0.0, (previousValue, element) {
       final currX = element.visiblePosition?.dx ?? 0;
@@ -113,12 +93,8 @@ class WindowDimensionsController {
       final currY = element.visiblePosition?.dy ?? 0;
       return currY < previousValue ? currY : previousValue;
     });
-    final checkX =
-        windowPosition.dx >= minX &&
-        windowPosition.dx + (windowSize?.width ?? 0) <= sumWidth;
-    final checkY =
-        windowPosition.dy >= minY &&
-        windowPosition.dy + (windowSize?.height ?? 0) <= maxHeight;
+    final checkX = windowPosition.dx >= minX && windowPosition.dx + (windowSize?.width ?? 0) <= sumWidth;
+    final checkY = windowPosition.dy >= minY && windowPosition.dy + (windowSize?.height ?? 0) <= maxHeight;
 
     return checkX && checkY;
   }

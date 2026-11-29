@@ -273,10 +273,7 @@ const iconAlphabet = <IconData>[
 /// Hashes the [combined] fingerprints and renders the first 128 bits as 16 icons of [iconAlphabet].
 List<IconData> fingerprintToIcons(String combined) {
   final digest = sha256.convert(utf8.encode(combined));
-  final hex = digest.bytes
-      .sublist(0, 16)
-      .map((b) => b.toRadixString(16).padLeft(2, '0'))
-      .join();
+  final hex = digest.bytes.sublist(0, 16).map((b) => b.toRadixString(16).padLeft(2, '0')).join();
   return convertFingerprintToAlphabet(fingerprint: hex, alphabet: iconAlphabet);
 }
 
@@ -287,8 +284,7 @@ List<T> convertFingerprintToAlphabet<T>({
   required List<T> alphabet,
 }) {
   final base = BigInt.from(alphabet.length);
-  final length = (fingerprint.length * 4 * log(2) / log(alphabet.length))
-      .ceil();
+  final length = (fingerprint.length * 4 * log(2) / log(alphabet.length)).ceil();
   var value = BigInt.parse(fingerprint, radix: 16);
   final result = List<T>.filled(length, alphabet[0]);
   for (var i = length - 1; i >= 0; i--) {

@@ -31,8 +31,7 @@ import 'package:localsend_isolates/model/device.dart';
 import 'package:localsend_isolates/model/file_status.dart';
 import 'package:localsend_isolates/model/file_type.dart';
 import 'package:localsend_isolates/model/session_status.dart';
-import 'package:localsend_isolates/rust/api/server.dart'
-    show SessionEndReasonV2;
+import 'package:localsend_isolates/rust/api/server.dart' show SessionEndReasonV2;
 import 'package:localsend_isolates/util/rust.dart';
 import 'package:localsend_isolates/util/transfer_notification.dart';
 import 'package:logging/logging.dart';
@@ -54,26 +53,15 @@ class ReceiveController {
 
   /// A device registered itself on this server.
   Future<void> onRegister(HttpServerRegisterEvent event) async {
-    if (event.info.fingerprint ==
-        server.ref.read(securityProvider).certificateHash) {
+    if (event.info.fingerprint == server.ref.read(securityProvider).certificateHash) {
       // "I talked to myself lol"
       return;
     }
 
     // Feed the device into the discovery store; it comes back (and is
     // registered) via the [StartDiscoveryListener] stream.
-    server.ref
-        .redux(parentIsolateProvider)
-        .dispatch(
-          IsolateDiscoveryObserveInboundAction(
-            device: event.info.toDevice(event.ip, withChannel: true),
-          ),
-        );
-    server.ref
-        .notifier(discoveryLoggerProvider)
-        .addLog(
-          '[DISCOVER/TCP] Received "/register" HTTP request: ${event.info.alias} (${event.ip})',
-        );
+    server.ref.redux(parentIsolateProvider).dispatch(IsolateDiscoveryObserveInboundAction(device: event.info.toDevice(event.ip, withChannel: true)));
+    server.ref.notifier(discoveryLoggerProvider).addLog('[DISCOVER/TCP] Received "/register" HTTP request: ${event.info.alias} (${event.ip})');
   }
 
   /// A sender requests to upload files.
@@ -88,8 +76,7 @@ class ReceiveController {
     }
 
     final settings = server.ref.read(settingsProvider);
-    final destinationDir =
-        settings.destination ?? await getDefaultDestinationDirectory();
+    final destinationDir = settings.destination ?? await getDefaultDestinationDirectory();
     final cacheDir = await getCacheDirectory();
     final sessionId = event.sessionId;
     final files = {
@@ -103,9 +90,7 @@ class ReceiveController {
     final senderFingerprint = event.senderFingerprint;
     final senderFavorite = senderFingerprint == null
         ? null
-        : server.ref
-              .read(favoritesProvider)
-              .firstWhereOrNull((e) => e.fingerprint == senderFingerprint);
+        : server.ref.read(favoritesProvider).firstWhereOrNull((e) => e.fingerprint == senderFingerprint);
 
     _logger.info('Session Id: $sessionId');
     _logger.info('Destination Directory: $destinationDir');
@@ -115,9 +100,7 @@ class ReceiveController {
         session: ReceiveSessionState(
           sessionId: sessionId,
           status: SessionStatus.waiting,
-          sender: event.info
-              .toDevice(event.ip, withChannel: false)
-              .copyWith(fingerprint: senderFingerprint ?? ''),
+          sender: event.info.toDevice(event.ip, withChannel: false).copyWith(fingerprint: senderFingerprint ?? ''),
           senderAlias: senderFavorite?.alias ?? event.info.alias,
           files: {
             for (final file in files.values)
@@ -134,10 +117,7 @@ class ReceiveController {
           endTime: null,
           destinationDirectory: destinationDir,
           cacheDirectory: cacheDir,
-          saveToGallery:
-              checkPlatformWithGallery() &&
-              settings.saveToGallery &&
-              files.values.every((f) => !f.fileName.contains('/')),
+          saveToGallery: checkPlatformWithGallery() && settings.saveToGallery && files.values.every((f) => !f.fileName.contains('/')),
           createdDirectories: {},
         ),
       ),
@@ -147,23 +127,15 @@ class ReceiveController {
         .notifier(fileTransferProvider)
         .setStatuses(
           sessionId: sessionId,
-          statuses: {
-            for (final file in files.values) file.id: FileStatus.queue,
-          },
+          statuses: {for (final file in files.values) file.id: FileStatus.queue},
         );
 
-    bool quickSave =
-        settings.quickSave &&
-        server.getState().session?.isMessageRequest != true;
-    final quickSaveFromFavorites =
-        settings.quickSaveFromFavorites &&
-        server.getState().session?.isMessageRequest != true;
+    bool quickSave = settings.quickSave && server.getState().session?.isMessageRequest != true;
+    final quickSaveFromFavorites = settings.quickSaveFromFavorites && server.getState().session?.isMessageRequest != true;
     if (quickSaveFromFavorites && senderFavorite != null) {
       quickSave = true;
     }
-    if (server.getState().webUpload &&
-        settings.receiveViaLinkAutoAccept &&
-        server.getState().session?.isMessageRequest != true) {
+    if (server.getState().webUpload && settings.receiveViaLinkAutoAccept && server.getState().session?.isMessageRequest != true) {
       // The upload page (receive via link) is being served and requests should be accepted automatically.
       quickSave = true;
     }
@@ -180,14 +152,13 @@ class ReceiveController {
       );
 
       // accept all files
-      await acceptFileRequest({for (final f in files.values) f.id: f.fileName});
+      await acceptFileRequest({
+        for (final f in files.values) f.id: f.fileName,
+      });
       return;
     }
 
-    if (checkPlatformHasTray() &&
-        (await windowManager.isMinimized() ||
-            !(await windowManager.isVisible()) ||
-            !(await windowManager.isFocused()))) {
+    if (checkPlatformHasTray() && (await windowManager.isMinimized() || !(await windowManager.isVisible()) || !(await windowManager.isFocused()))) {
       await showFromTray();
     }
 
@@ -219,8 +190,7 @@ class ReceiveController {
         status: session?.status,
         sender: session?.sender ?? Device.empty,
         // An anonymous sender (empty fingerprint) has nothing to verify.
-        showSenderInfo:
-            session == null || session.sender.fingerprint.isNotEmpty,
+        showSenderInfo: session == null || session.sender.fingerprint.isNotEmpty,
         files: session?.files.values.map((f) => f.file).toList() ?? [],
         message: message,
         onAccept: () async {
@@ -260,9 +230,7 @@ class ReceiveController {
       );
     });
 
-    server.ref
-        .notifier(selectedReceivingFilesProvider)
-        .setFiles(files.values.toList());
+    server.ref.notifier(selectedReceivingFilesProvider).setFiles(files.values.toList());
 
     // ignore: use_build_context_synchronously, unawaited_futures
     Routerino.context.push(() => ReceivePage(receiveProvider));
@@ -274,22 +242,11 @@ class ReceiveController {
   /// only the session state is updated here.
   void onFileUpload(HttpServerFileUploadEvent event) {
     final receiveState = server.getStateOrNull()?.session;
-    const allowedStates = {
-      SessionStatus.sending,
-      SessionStatus.finishedWithErrors,
-    };
-    if (receiveState == null ||
-        receiveState.sessionId != event.sessionId ||
-        !allowedStates.contains(receiveState.status)) {
-      _logger.warning(
-        'Failing upload of file ${event.fileId}: no matching active session',
-      );
+    const allowedStates = {SessionStatus.sending, SessionStatus.finishedWithErrors};
+    if (receiveState == null || receiveState.sessionId != event.sessionId || !allowedStates.contains(receiveState.status)) {
+      _logger.warning('Failing upload of file ${event.fileId}: no matching active session');
       // Fail the upload (and any further ones) by cancelling the session on the Rust side.
-      server.ref
-          .redux(parentIsolateProvider)
-          .dispatch(
-            IsolateHttpServerCancelSessionAction(sessionId: event.sessionId),
-          );
+      server.ref.redux(parentIsolateProvider).dispatch(IsolateHttpServerCancelSessionAction(sessionId: event.sessionId));
       return;
     }
 
@@ -297,31 +254,18 @@ class ReceiveController {
     final receivingFile = receiveState.files[fileId];
     if (receivingFile == null || receivingFile.desiredName == null) {
       _logger.warning('Unexpected fileId: $fileId');
-      server.ref
-          .redux(parentIsolateProvider)
-          .dispatch(
-            IsolateHttpServerCancelSessionAction(sessionId: event.sessionId),
-          );
+      server.ref.redux(parentIsolateProvider).dispatch(IsolateHttpServerCancelSessionAction(sessionId: event.sessionId));
       return;
     }
 
     // begin of actual file transfer
-    server.ref
-        .notifier(fileTransferProvider)
-        .setStatus(
-          sessionId: event.sessionId,
-          fileId: fileId,
-          status: FileStatus.sending,
-        );
-    if (receiveState.startTime == null ||
-        receiveState.status != SessionStatus.sending) {
+    server.ref.notifier(fileTransferProvider).setStatus(sessionId: event.sessionId, fileId: fileId, status: FileStatus.sending);
+    if (receiveState.startTime == null || receiveState.status != SessionStatus.sending) {
       server.setState(
         (oldState) => oldState?.copyWith(
           session: receiveState.copyWith(
-            startTime:
-                receiveState.startTime ?? DateTime.now().millisecondsSinceEpoch,
-            status: SessionStatus
-                .sending, // in case it was finishedWithErrors and user retries a failed file
+            startTime: receiveState.startTime ?? DateTime.now().millisecondsSinceEpoch,
+            status: SessionStatus.sending, // in case it was finishedWithErrors and user retries a failed file
           ),
         ),
       );
@@ -364,13 +308,7 @@ class ReceiveController {
       }
       final size = receivingFile.file.size;
       totalBytes += size;
-      currentBytes +=
-          (transferNotifier.getProgress(
-                    sessionId: session.sessionId,
-                    fileId: receivingFile.file.id,
-                  ) *
-                  size)
-              .round();
+      currentBytes += (transferNotifier.getProgress(sessionId: session.sessionId, fileId: receivingFile.file.id) * size).round();
     }
 
     TransferNotification.update(
@@ -385,13 +323,8 @@ class ReceiveController {
   /// A file has been received completely (or failed) by the server isolate.
   Future<void> onFileUploadResult(HttpServerFileUploadResultEvent event) async {
     final receiveState = server.getStateOrNull()?.session;
-    const allowedStates = {
-      SessionStatus.sending,
-      SessionStatus.finishedWithErrors,
-    };
-    if (receiveState == null ||
-        receiveState.sessionId != event.sessionId ||
-        !allowedStates.contains(receiveState.status)) {
+    const allowedStates = {SessionStatus.sending, SessionStatus.finishedWithErrors};
+    if (receiveState == null || receiveState.sessionId != event.sessionId || !allowedStates.contains(receiveState.status)) {
       return;
     }
 
@@ -407,13 +340,7 @@ class ReceiveController {
     final error = event.error;
 
     if (error == null) {
-      server.ref
-          .notifier(fileTransferProvider)
-          .setStatus(
-            sessionId: event.sessionId,
-            fileId: fileId,
-            status: FileStatus.finished,
-          );
+      server.ref.notifier(fileTransferProvider).setStatus(sessionId: event.sessionId, fileId: fileId, status: FileStatus.finished);
       server.setState(
         (oldState) => oldState?.copyWith(
           session: oldState.session?.fileFinished(
@@ -442,13 +369,7 @@ class ReceiveController {
             ),
           );
     } else {
-      server.ref
-          .notifier(fileTransferProvider)
-          .setStatus(
-            sessionId: event.sessionId,
-            fileId: fileId,
-            status: FileStatus.failed,
-          );
+      server.ref.notifier(fileTransferProvider).setStatus(sessionId: event.sessionId, fileId: fileId, status: FileStatus.failed);
       server.setState(
         (oldState) => oldState?.copyWith(
           session: oldState.session?.fileFinished(
@@ -476,9 +397,7 @@ class ReceiveController {
 
     _updateForegroundServiceProgress(session);
 
-    final statuses = server.ref
-        .read(fileTransferProvider)
-        .getStatuses(session.sessionId);
+    final statuses = server.ref.read(fileTransferProvider).getStatuses(session.sessionId);
     if (allowedStates.contains(session.status) && statuses.isFinishedOrError) {
       // The transfer is over, the process no longer needs to be kept alive for it.
       TransferNotification.stop(session.sessionId);
@@ -487,9 +406,7 @@ class ReceiveController {
       server.setState(
         (oldState) => oldState?.copyWith(
           session: oldState.session!.copyWith(
-            status: hasError
-                ? SessionStatus.finishedWithErrors
-                : SessionStatus.finished,
+            status: hasError ? SessionStatus.finishedWithErrors : SessionStatus.finished,
             endTime: DateTime.now().millisecondsSinceEpoch,
           ),
         ),
@@ -498,18 +415,10 @@ class ReceiveController {
       // Only auto-close fully successful sessions: a failed file may still be
       // retried by the sender (e.g. after a checksum mismatch), which requires
       // the session to stay open.
-      bool quickSave =
-          settings.quickSave &&
-          !hasError &&
-          server.getState().session?.isMessageRequest != true;
-      final quickSaveFromFavorites =
-          settings.quickSaveFromFavorites &&
-          !hasError &&
-          server.getState().session?.isMessageRequest != true;
+      bool quickSave = settings.quickSave && !hasError && server.getState().session?.isMessageRequest != true;
+      final quickSaveFromFavorites = settings.quickSaveFromFavorites && !hasError && server.getState().session?.isMessageRequest != true;
       if (quickSaveFromFavorites && session.sender.fingerprint.isNotEmpty) {
-        final bool isFavorite = server.ref
-            .read(favoritesProvider)
-            .any((e) => e.fingerprint == session.sender.fingerprint);
+        final bool isFavorite = server.ref.read(favoritesProvider).any((e) => e.fingerprint == session.sender.fingerprint);
         if (isFavorite) {
           quickSave = true;
         }
@@ -521,9 +430,7 @@ class ReceiveController {
           _logger.info('Closing session');
 
           // ignore: use_build_context_synchronously, discarded_futures
-          Routerino.context.pushRootImmediately(
-            () => const HomePage(initialTab: HomeTab.receive, appStart: false),
-          );
+          Routerino.context.pushRootImmediately(() => const HomePage(initialTab: HomeTab.receive, appStart: false));
 
           // open the dialog to open file instantly
           if (filePath != null && filePath.isNotEmpty) {
@@ -560,9 +467,7 @@ class ReceiveController {
   /// The sender aborted the request while the user was still deciding.
   void onPrepareUploadAborted(HttpServerPrepareUploadAbortedEvent event) {
     final receiveSession = server.getStateOrNull()?.session;
-    if (receiveSession == null ||
-        receiveSession.sessionId != event.sessionId ||
-        receiveSession.status != SessionStatus.waiting) {
+    if (receiveSession == null || receiveSession.sessionId != event.sessionId || receiveSession.status != SessionStatus.waiting) {
       return;
     }
 
@@ -573,9 +478,7 @@ class ReceiveController {
   /// *sending* to it.
   void onCancelReceived(HttpServerCancelReceivedEvent event) {
     final sendSessions = server.ref.read(sendProvider);
-    final selectedSession = sendSessions.values.firstWhereOrNull(
-      (s) => s.remoteSessionId == event.sessionId,
-    );
+    final selectedSession = sendSessions.values.firstWhereOrNull((s) => s.remoteSessionId == event.sessionId);
     if (selectedSession == null) {
       return;
     }
@@ -590,7 +493,9 @@ class ReceiveController {
 
     server.ref
         .notifier(sendProvider)
-        .cancelSessionByReceiver(selectedSession.sessionId);
+        .cancelSessionByReceiver(
+          selectedSession.sessionId,
+        );
   }
 
   /// Another application instance requested the running application to show itself.
@@ -612,16 +517,11 @@ class ReceiveController {
     }
 
     // ignore: unawaited_futures, discarded_futures
-    server.ref
-        .redux(selectedSendingFilesProvider)
-        .dispatchAsyncTakeResult(LoadSelectionFromArgsAction(args))
-        .then((filesAdded) {
-          if (filesAdded) {
-            server.ref
-                .redux(homePageControllerProvider)
-                .dispatch(ChangeTabAction(HomeTab.send));
-          }
-        });
+    server.ref.redux(selectedSendingFilesProvider).dispatchAsyncTakeResult(LoadSelectionFromArgsAction(args)).then((filesAdded) {
+      if (filesAdded) {
+        server.ref.redux(homePageControllerProvider).dispatch(ChangeTabAction(HomeTab.send));
+      }
+    });
   }
 
   /// Accepts the file request with the given [fileNameMap] (file id -> desired file name).
@@ -634,51 +534,44 @@ class ReceiveController {
     if (fileNameMap.isEmpty) {
       // nothing selected, the Rust server responds with 204 and creates no session
       // This usually happens for message transfers
-      server.ref
-          .redux(parentIsolateProvider)
-          .dispatch(
-            IsolateHttpServerPrepareUploadDecisionAction(
-              config: _buildReceiveConfig(session, {}),
-            ),
-          );
+      server.ref.redux(parentIsolateProvider).dispatch(IsolateHttpServerPrepareUploadDecisionAction(config: _buildReceiveConfig(session, {})));
       closeSession();
       return;
     }
 
-    server.setState((oldState) {
-      final receiveState = oldState!.session!;
-      return oldState.copyWith(
-        session: receiveState.copyWith(
-          status: SessionStatus.sending,
-          files: Map.fromEntries(
-            receiveState.files.values.map((entry) {
-              final desiredName = fileNameMap[entry.file.id];
-              return MapEntry(
-                entry.file.id,
-                ReceivingFile(
-                  file: entry.file,
-                  token: null,
-                  desiredName: desiredName,
-                  path: null,
-                  savedToGallery: false,
-                  errorMessage: null,
-                ),
-              );
-            }),
+    server.setState(
+      (oldState) {
+        final receiveState = oldState!.session!;
+        return oldState.copyWith(
+          session: receiveState.copyWith(
+            status: SessionStatus.sending,
+            files: Map.fromEntries(
+              receiveState.files.values.map((entry) {
+                final desiredName = fileNameMap[entry.file.id];
+                return MapEntry(
+                  entry.file.id,
+                  ReceivingFile(
+                    file: entry.file,
+                    token: null,
+                    desiredName: desiredName,
+                    path: null,
+                    savedToGallery: false,
+                    errorMessage: null,
+                  ),
+                );
+              }),
+            ),
           ),
-        ),
-      );
-    });
+        );
+      },
+    );
 
     server.ref
         .notifier(fileTransferProvider)
         .setStatuses(
           sessionId: session.sessionId,
           statuses: {
-            for (final file in session.files.values)
-              file.file.id: fileNameMap.containsKey(file.file.id)
-                  ? FileStatus.queue
-                  : FileStatus.skipped,
+            for (final file in session.files.values) file.file.id: fileNameMap.containsKey(file.file.id) ? FileStatus.queue : FileStatus.skipped,
           },
         );
 
@@ -686,9 +579,7 @@ class ReceiveController {
     // auto-deny the request, but the round trip through the system permission activity
     // still blocks the UI noticeably.
     final androidSdkInt = server.ref.read(deviceInfoProvider).androidSdkInt;
-    if (checkPlatform([TargetPlatform.android]) &&
-        androidSdkInt != null &&
-        androidSdkInt < 33) {
+    if (checkPlatform([TargetPlatform.android]) && androidSdkInt != null && androidSdkInt < 33) {
       try {
         final result = await Permission.storage.request();
         _logger.info('storage permission: $result');
@@ -712,17 +603,10 @@ class ReceiveController {
     }
     server.ref
         .redux(parentIsolateProvider)
-        .dispatch(
-          IsolateHttpServerPrepareUploadDecisionAction(
-            config: _buildReceiveConfig(updatedSession, fileNameMap),
-          ),
-        );
+        .dispatch(IsolateHttpServerPrepareUploadDecisionAction(config: _buildReceiveConfig(updatedSession, fileNameMap)));
   }
 
-  HttpServerReceiveConfig _buildReceiveConfig(
-    ReceiveSessionState session,
-    Map<String, String> fileNameMap,
-  ) {
+  HttpServerReceiveConfig _buildReceiveConfig(ReceiveSessionState session, Map<String, String> fileNameMap) {
     return HttpServerReceiveConfig(
       sessionId: session.sessionId,
       fileNameMap: fileNameMap,
@@ -739,9 +623,7 @@ class ReceiveController {
       return;
     }
 
-    server.ref
-        .redux(parentIsolateProvider)
-        .dispatch(IsolateHttpServerPrepareUploadDecisionAction(config: null));
+    server.ref.redux(parentIsolateProvider).dispatch(IsolateHttpServerPrepareUploadDecisionAction(config: null));
     closeSession();
   }
 
@@ -760,7 +642,9 @@ class ReceiveController {
   void setSessionSaveToGallery(bool saveToGallery) {
     server.setState(
       (oldState) => oldState?.copyWith(
-        session: oldState.session?.copyWith(saveToGallery: saveToGallery),
+        session: oldState.session?.copyWith(
+          saveToGallery: saveToGallery,
+        ),
       ),
     );
   }
@@ -776,11 +660,7 @@ class ReceiveController {
     }
 
     // fail further uploads
-    server.ref
-        .redux(parentIsolateProvider)
-        .dispatch(
-          IsolateHttpServerCancelSessionAction(sessionId: session.sessionId),
-        );
+    server.ref.redux(parentIsolateProvider).dispatch(IsolateHttpServerCancelSessionAction(sessionId: session.sessionId));
 
     // notify sender
     final target = session.sender;
@@ -810,7 +690,11 @@ class ReceiveController {
 
     TransferNotification.stop(sessionId);
 
-    server.setState((oldState) => oldState?.copyWith(session: null));
+    server.setState(
+      (oldState) => oldState?.copyWith(
+        session: null,
+      ),
+    );
     server.ref.notifier(fileTransferProvider).removeSession(sessionId);
   }
 }

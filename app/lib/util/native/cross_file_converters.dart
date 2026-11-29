@@ -4,8 +4,7 @@ import 'package:device_apps/device_apps.dart';
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:localsend_app/model/cross_file.dart';
-import 'package:localsend_app/util/native/channel/android_channel.dart'
-    as android_channel;
+import 'package:localsend_app/util/native/channel/android_channel.dart' as android_channel;
 import 'package:localsend_isolates/model/file_type.dart';
 import 'package:localsend_isolates/rust/api/metadata.dart';
 import 'package:localsend_isolates/util/file_path_helper.dart';
@@ -39,9 +38,7 @@ class CrossFileConverters {
       thumbnail: null,
       asset: null,
       path: kIsWeb ? null : file.path,
-      bytes: kIsWeb
-          ? await file.readAsBytes()
-          : null, // we can fetch it now because in Web it is already there
+      bytes: kIsWeb ? await file.readAsBytes() : null, // we can fetch it now because in Web it is already there
       lastModified: metadata?.modified,
       lastAccessed: metadata?.accessed,
     );
@@ -62,9 +59,7 @@ class CrossFileConverters {
     );
   }
 
-  static Future<CrossFile> convertFileInfo(
-    android_channel.FileInfo file,
-  ) async {
+  static Future<CrossFile> convertFileInfo(android_channel.FileInfo file) async {
     return CrossFile(
       name: file.name,
       fileType: file.name.guessFileType(),
@@ -79,9 +74,7 @@ class CrossFileConverters {
     );
   }
 
-  static Future<CrossFile> convertSharedAttachment(
-    SharedAttachment attachment,
-  ) async {
+  static Future<CrossFile> convertSharedAttachment(SharedAttachment attachment) async {
     final file = File(attachment.path);
     final fileName = attachment.path.fileName;
     final metadata = await readFileMetadata(path: file.path);

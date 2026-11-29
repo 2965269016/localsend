@@ -43,10 +43,9 @@ final _logger = Logger('Send');
 ///
 /// In contrast to [serverProvider], this provider does not manage a server.
 /// Instead, it only does HTTP requests to other servers.
-final sendProvider =
-    NotifierProvider<SendNotifier, Map<String, SendSessionState>>((ref) {
-      return SendNotifier();
-    });
+final sendProvider = NotifierProvider<SendNotifier, Map<String, SendSessionState>>((ref) {
+  return SendNotifier();
+});
 
 class SendNotifier extends Notifier<Map<String, SendSessionState>> {
   SendNotifier();
@@ -59,8 +58,7 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
   /// Cancelling aborts the request, which tells the receiver that the sender
   /// is no longer waiting for a decision.
   /// Session ID -> Cancel token
-  final _prepareUploadCancelTokens =
-      <String, rust_cancel.RsCancellationToken>{};
+  final _prepareUploadCancelTokens = <String, rust_cancel.RsCancellationToken>{};
 
   @override
   Map<String, SendSessionState> init() {
@@ -80,13 +78,7 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
       }
       return MapEntry(
         sessionId,
-        session
-            .copyWith(files: {})
-            .toString()
-            .replaceFirst(
-              'files: {}',
-              'files: <${session.files.length} files>',
-            ),
+        session.copyWith(files: {}).toString().replaceFirst('files: {}', 'files: <${session.files.length} files>'),
       );
     }).toString();
   }
@@ -112,9 +104,7 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
 
     // The ids are assigned upfront, so the checksums calculated below
     // can be mapped back to the corresponding file.
-    final selectedFiles = files
-        .map((file) => (id: _uuid.v4(), file: file))
-        .toList();
+    final selectedFiles = files.map((file) => (id: _uuid.v4(), file: file)).toList();
 
     state = state.updateSession(
       sessionId: sessionId,
@@ -134,9 +124,7 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
                 fileType: file.fileType,
                 hash: null,
                 // calculated below
-                preview: files.length == 1 && file.fileType == FileType.text
-                    ? createMessagePreview(file.bytes)
-                    : null,
+                preview: files.length == 1 && file.fileType == FileType.text ? createMessagePreview(file.bytes) : null,
                 metadata: file.lastModified != null || file.lastAccessed != null
                     ? FileMetadata(
                         lastModified: file.lastModified,
@@ -172,11 +160,7 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
     if (!background) {
       // ignore: use_build_context_synchronously, unawaited_futures
       Routerino.context.push(
-        () => SendPage(
-          showAppBar: false,
-          closeSessionOnClose: true,
-          sessionId: sessionId,
-        ),
+        () => SendPage(showAppBar: false, closeSessionOnClose: true, sessionId: sessionId),
         transition: RouterinoTransition.fade(),
       );
     }
@@ -204,9 +188,7 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
                     .setProgress(
                       sessionId: sessionId,
                       fileId: id,
-                      progress: file.size == 0
-                          ? 1
-                          : (bytes / file.size).clamp(0, 1),
+                      progress: file.size == 0 ? 1 : (bytes / file.size).clamp(0, 1),
                     );
               },
             );
@@ -215,10 +197,7 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
               // Sending the checksum is optional, so a file that cannot be read
               // here still gets a chance to be sent.
               // Errors caused by the cancellation are not logged.
-              _logger.warning(
-                'Could not calculate the checksum of ${file.name}',
-                e,
-              );
+              _logger.warning('Could not calculate the checksum of ${file.name}', e);
             }
           }
 
@@ -229,9 +208,7 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
 
           // Also set for files whose hashing failed, so the progress bar stays
           // consistent with the files that are left.
-          ref
-              .notifier(fileTransferProvider)
-              .setProgress(sessionId: sessionId, fileId: id, progress: 1);
+          ref.notifier(fileTransferProvider).setProgress(sessionId: sessionId, fileId: id, progress: 1);
           state = state.updateSession(
             sessionId: sessionId,
             state: (s) => s?.copyWith(hashedFileCount: s.hashedFileCount + 1),
@@ -250,10 +227,7 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
 
     final requestState = hashedState.copyWith(
       files: hashedState.files.map(
-        (id, sendingFile) => MapEntry(
-          id,
-          sendingFile.copyWith(file: sendingFile.file.withHash(hashes[id])),
-        ),
+        (id, sendingFile) => MapEntry(id, sendingFile.copyWith(file: sendingFile.file.withHash(hashes[id]))),
       ),
     );
     state = state.updateSession(
@@ -270,14 +244,11 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
         deviceType: originDevice.deviceType.toRust(),
         token: originDevice.fingerprint,
         port: originDevice.port,
-        protocol: originDevice.https
-            ? rust_model.ProtocolType.https
-            : rust_model.ProtocolType.http,
+        protocol: originDevice.https ? rust_model.ProtocolType.https : rust_model.ProtocolType.http,
         hasWebInterface: originDevice.download,
       ),
       files: {
-        for (final entry in requestState.files.entries)
-          entry.key: entry.value.file.toRust(),
+        for (final entry in requestState.files.entries) entry.key: entry.value.file.toRust(),
       },
     );
 
@@ -321,8 +292,7 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
               }
 
               pin = await showDialog<String>(
-                context: Routerino
-                    .context, // ignore: use_build_context_synchronously
+                context: Routerino.context, // ignore: use_build_context_synchronously
                 builder: (_) => PinDialog(
                   obscureText: true,
                   showInvalidPin: !pinFirstAttempt,
@@ -339,8 +309,9 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
               if (pin == null) {
                 state = state.updateSession(
                   sessionId: sessionId,
-                  state: (s) =>
-                      s?.copyWith(status: SessionStatus.canceledBySender),
+                  state: (s) => s?.copyWith(
+                    status: SessionStatus.canceledBySender,
+                  ),
                 );
                 return;
               }
@@ -348,20 +319,25 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
             case 403:
               state = state.updateSession(
                 sessionId: sessionId,
-                state: (s) => s?.copyWith(status: SessionStatus.declined),
+                state: (s) => s?.copyWith(
+                  status: SessionStatus.declined,
+                ),
               );
               return;
             case 409:
               state = state.updateSession(
                 sessionId: sessionId,
-                state: (s) => s?.copyWith(status: SessionStatus.recipientBusy),
+                state: (s) => s?.copyWith(
+                  status: SessionStatus.recipientBusy,
+                ),
               );
               return;
             case 429:
               state = state.updateSession(
                 sessionId: sessionId,
-                state: (s) =>
-                    s?.copyWith(status: SessionStatus.tooManyAttempts),
+                state: (s) => s?.copyWith(
+                  status: SessionStatus.tooManyAttempts,
+                ),
               );
               return;
             default:
@@ -422,7 +398,9 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
         final remoteSessionId = response.response!.sessionId;
         state = state.updateSession(
           sessionId: sessionId,
-          state: (s) => s?.copyWith(remoteSessionId: remoteSessionId),
+          state: (s) => s?.copyWith(
+            remoteSessionId: remoteSessionId,
+          ),
         );
       } catch (e) {
         state = state.updateSession(
@@ -440,16 +418,16 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
       // receiver has nothing selected
       state = state.updateSession(
         sessionId: sessionId,
-        state: (s) => s?.copyWith(status: SessionStatus.finished),
+        state: (s) => s?.copyWith(
+          status: SessionStatus.finished,
+        ),
       );
 
       if (state[sessionId]?.background == false) {
         // Pop back to the existing HomePage instead of pushing a new one:
         // a second HomePage attaches a second PageView to the shared PageController,
         // and removing routes without animation orphans a hero in flight.
-        ref
-            .redux(homePageControllerProvider)
-            .dispatch(ChangeTabAction(HomeTab.send));
+        ref.redux(homePageControllerProvider).dispatch(ChangeTabAction(HomeTab.send));
         ref.global.dispatch(NavigateAction.popUntilRoot());
       }
 
@@ -459,9 +437,7 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
 
     final sendingFiles = {
       for (final file in requestState.files.values)
-        file.file.id: fileMap.containsKey(file.file.id)
-            ? file.copyWith(token: fileMap[file.file.id])
-            : file,
+        file.file.id: fileMap.containsKey(file.file.id) ? file.copyWith(token: fileMap[file.file.id]) : file,
     };
 
     // Recreate the transfer state: the hash progress is no longer needed and must not be
@@ -470,17 +446,11 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
     transferNotifier.removeSession(sessionId);
     transferNotifier.setStatuses(
       sessionId: sessionId,
-      statuses: {
-        for (final file in sendingFiles.values)
-          file.file.id: file.token != null
-              ? FileStatus.queue
-              : FileStatus.skipped,
-      },
+      statuses: {for (final file in sendingFiles.values) file.file.id: file.token != null ? FileStatus.queue : FileStatus.skipped},
     );
 
     if (state[sessionId]?.background == false) {
-      final background =
-          ref.read(settingsProvider).sendMode == SendMode.multiple;
+      final background = ref.read(settingsProvider).sendMode == SendMode.multiple;
 
       unawaited(
         // ignore: use_build_context_synchronously
@@ -507,8 +477,10 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
 
     state = state.updateSession(
       sessionId: sessionId,
-      state: (s) =>
-          s?.copyWith(status: SessionStatus.sending, files: sendingFiles),
+      state: (s) => s?.copyWith(
+        status: SessionStatus.sending,
+        files: sendingFiles,
+      ),
     );
 
     // Keep the process alive for the whole transfer. Started here, while the app is still in the
@@ -550,20 +522,13 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
           .dispatch(
             IsolateDiscoveryReportOutboundAction(
               fingerprint: target.fingerprint,
-              channel: HttpChannel(
-                host: ip,
-                port: target.port,
-                https: target.https,
-              ),
+              channel: HttpChannel(host: ip, port: target.port, https: target.https),
               error: error,
             ),
           );
     } catch (e) {
       // Only diagnostics: must never fail the transfer.
-      _logger.warning(
-        'Could not report the dialed address to the discovery',
-        e,
-      );
+      _logger.warning('Could not report the dialed address to the discovery', e);
     }
   }
 
@@ -584,23 +549,13 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
     int currentBytes = 0;
     int totalBytes = 0;
     for (final sendingFile in session.files.values) {
-      if (transferNotifier.getStatus(
-            sessionId: sessionId,
-            fileId: sendingFile.file.id,
-          ) ==
-          FileStatus.skipped) {
+      if (transferNotifier.getStatus(sessionId: sessionId, fileId: sendingFile.file.id) == FileStatus.skipped) {
         // not accepted by the receiver
         continue;
       }
       final size = sendingFile.file.size;
       totalBytes += size;
-      currentBytes +=
-          (transferNotifier.getProgress(
-                    sessionId: sessionId,
-                    fileId: sendingFile.file.id,
-                  ) *
-                  size)
-              .round();
+      currentBytes += (transferNotifier.getProgress(sessionId: sessionId, fileId: sendingFile.file.id) * size).round();
     }
 
     TransferNotification.update(
@@ -612,17 +567,16 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
     );
   }
 
-  Future<void> _sendLoop(
-    String sessionId,
-    Map<String, SendingFile> files,
-  ) async {
+  Future<void> _sendLoop(String sessionId, Map<String, SendingFile> files) async {
     state = state.updateSession(
       sessionId: sessionId,
-      state: (s) =>
-          s?.copyWith(startTime: DateTime.now().millisecondsSinceEpoch),
+      state: (s) => s?.copyWith(startTime: DateTime.now().millisecondsSinceEpoch),
     );
 
-    await _sendFiles(sessionId: sessionId, files: files.values.toList());
+    await _sendFiles(
+      sessionId: sessionId,
+      files: files.values.toList(),
+    );
 
     _finish(sessionId: sessionId);
   }
@@ -639,10 +593,7 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
     if (state[sessionId]!.status != SessionStatus.sending) {
       _logger.info('Transfer was canceled.');
     } else {
-      final hasError = ref
-          .read(fileTransferProvider)
-          .getStatuses(sessionId)
-          .any((status) => status == FileStatus.failed);
+      final hasError = ref.read(fileTransferProvider).getStatuses(sessionId).any((status) => status == FileStatus.failed);
       if (!hasError && sessionState.background == true) {
         // close session because everything is fine and it is in background
         closeSession(sessionId);
@@ -652,9 +603,7 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
         state = state.updateSession(
           sessionId: sessionId,
           state: (s) => s?.copyWith(
-            status: hasError
-                ? SessionStatus.finishedWithErrors
-                : SessionStatus.finished,
+            status: hasError ? SessionStatus.finishedWithErrors : SessionStatus.finished,
             endTime: DateTime.now().millisecondsSinceEpoch,
           ),
         );
@@ -681,10 +630,7 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
     }
 
     final status = state[sessionId]?.status;
-    const allowedStates = {
-      SessionStatus.sending,
-      SessionStatus.finishedWithErrors,
-    };
+    const allowedStates = {SessionStatus.sending, SessionStatus.finishedWithErrors};
     if (status == null || !allowedStates.contains(status)) {
       return;
     }
@@ -692,13 +638,7 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
     if (isRetry) {
       _logger.info('Retrying ${file.file.fileName}');
 
-      ref
-          .notifier(fileTransferProvider)
-          .setStatus(
-            sessionId: sessionId,
-            fileId: file.file.id,
-            status: FileStatus.queue,
-          );
+      ref.notifier(fileTransferProvider).setStatus(sessionId: sessionId, fileId: file.file.id, status: FileStatus.queue);
       state = state.updateSession(
         sessionId: sessionId,
         state: (s) => s?.copyWith(
@@ -713,14 +653,13 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
       );
     }
 
-    await _sendFiles(sessionId: sessionId, files: [file]);
+    await _sendFiles(
+      sessionId: sessionId,
+      files: [file],
+    );
 
     if (isRetry) {
-      if (state[sessionId] != null &&
-          ref
-              .read(fileTransferProvider)
-              .getStatuses(sessionId)
-              .isFinishedOrError) {
+      if (state[sessionId] != null && ref.read(fileTransferProvider).getStatuses(sessionId).isFinishedOrError) {
         _finish(sessionId: sessionId);
       }
     }
@@ -770,7 +709,9 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
       state: (s) => s?.copyWith(
         sendingTasks: [
           ...?s.sendingTasks,
-          SendingTask(taskId: taskResult.taskId),
+          SendingTask(
+            taskId: taskResult.taskId,
+          ),
         ],
       ),
     );
@@ -779,16 +720,8 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
       await for (final event in taskResult.events) {
         switch (event) {
           case HttpUploadFileStartedEvent():
-            _logger.info(
-              'Sending ${state[sessionId]?.files[event.fileId]?.file.fileName}',
-            );
-            ref
-                .notifier(fileTransferProvider)
-                .setStatus(
-                  sessionId: sessionId,
-                  fileId: event.fileId,
-                  status: FileStatus.sending,
-                );
+            _logger.info('Sending ${state[sessionId]?.files[event.fileId]?.file.fileName}');
+            ref.notifier(fileTransferProvider).setStatus(sessionId: sessionId, fileId: event.fileId, status: FileStatus.sending);
           case HttpUploadFileProgressEvent():
             ref
                 .notifier(fileTransferProvider)
@@ -808,24 +741,10 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
                   progress: 1,
                 );
             _updateForegroundServiceProgress(sessionId);
-            ref
-                .notifier(fileTransferProvider)
-                .setStatus(
-                  sessionId: sessionId,
-                  fileId: event.fileId,
-                  status: FileStatus.finished,
-                );
+            ref.notifier(fileTransferProvider).setStatus(sessionId: sessionId, fileId: event.fileId, status: FileStatus.finished);
           case HttpUploadFileFailedEvent():
-            _logger.warning(
-              'Error while sending file ${state[sessionId]?.files[event.fileId]?.file.fileName}: ${event.error}',
-            );
-            ref
-                .notifier(fileTransferProvider)
-                .setStatus(
-                  sessionId: sessionId,
-                  fileId: event.fileId,
-                  status: FileStatus.failed,
-                );
+            _logger.warning('Error while sending file ${state[sessionId]?.files[event.fileId]?.file.fileName}: ${event.error}');
+            ref.notifier(fileTransferProvider).setStatus(sessionId: sessionId, fileId: event.fileId, status: FileStatus.failed);
             state = state.updateSession(
               sessionId: sessionId,
               state: (s) => s?.withFileError(event.fileId, event.error),
@@ -839,11 +758,7 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
       final transferNotifier = ref.notifier(fileTransferProvider);
       final failedFileIds = uploadFiles
           .map((file) => file.fileId)
-          .where(
-            (id) => const {FileStatus.queue, FileStatus.sending}.contains(
-              transferNotifier.getStatus(sessionId: sessionId, fileId: id),
-            ),
-          )
+          .where((id) => const {FileStatus.queue, FileStatus.sending}.contains(transferNotifier.getStatus(sessionId: sessionId, fileId: id)))
           .toSet();
       transferNotifier.setStatuses(
         sessionId: sessionId,
@@ -864,9 +779,7 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
       state = state.updateSession(
         sessionId: sessionId,
         state: (s) => s?.copyWith(
-          sendingTasks: s.sendingTasks
-              ?.where((task) => task.taskId != taskResult.taskId)
-              .toList(),
+          sendingTasks: s.sendingTasks?.where((task) => task.taskId != taskResult.taskId).toList(),
         ),
       );
     }
@@ -896,10 +809,7 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
 
   /// Tells [target] that its session [remoteSessionId] is canceled.
   /// Errors are only logged.
-  Future<void> _notifyReceiverCancel(
-    Device target,
-    String remoteSessionId,
-  ) async {
+  Future<void> _notifyReceiverCancel(Device target, String remoteSessionId) async {
     try {
       await ref
           .read(httpProvider)
@@ -939,7 +849,11 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
     for (final task in state.sendingTasks ?? <SendingTask>[]) {
       ref
           .redux(parentIsolateProvider)
-          .dispatch(IsolateHttpUploadCancelAction(taskId: task.taskId));
+          .dispatch(
+            IsolateHttpUploadCancelAction(
+              taskId: task.taskId,
+            ),
+          );
     }
   }
 
@@ -953,8 +867,7 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
     _hashCancelTokens.remove(sessionId)?.cancel();
     _prepareUploadCancelTokens.remove(sessionId)?.cancel();
     state = state.removeSession(ref, sessionId);
-    if (sessionState.status == SessionStatus.finished &&
-        ref.read(settingsProvider).sendMode == SendMode.single) {
+    if (sessionState.status == SessionStatus.finished && ref.read(settingsProvider).sendMode == SendMode.single) {
       // clear selected files
       ref.redux(selectedSendingFilesProvider).dispatch(ClearSelectionAction());
     }
@@ -994,7 +907,10 @@ extension on Map<String, SendSessionState> {
       // no change
       return this;
     }
-    return {...this, sessionId: newState};
+    return {
+      ...this,
+      sessionId: newState,
+    };
   }
 
   Map<String, SendSessionState> removeSession(Ref ref, String sessionId) {
@@ -1007,7 +923,12 @@ extension on SendSessionState {
   SendSessionState withFileError(String fileId, String? errorMessage) {
     return copyWith(
       files: {...files}
-        ..update(fileId, (file) => file.copyWith(errorMessage: errorMessage)),
+        ..update(
+          fileId,
+          (file) => file.copyWith(
+            errorMessage: errorMessage,
+          ),
+        ),
     );
   }
 }

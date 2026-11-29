@@ -15,9 +15,7 @@ final deviceRawInfoProvider = Provider<DeviceInfoResult>((ref) {
 
 final deviceInfoProvider = ViewProvider<DeviceInfoResult>(
   (ref) {
-    final (deviceType, deviceModel) = ref.watch(
-      settingsProvider.select((state) => (state.deviceType, state.deviceModel)),
-    );
+    final (deviceType, deviceModel) = ref.watch(settingsProvider.select((state) => (state.deviceType, state.deviceModel)));
     final rawInfo = ref.watch(deviceRawInfoProvider);
 
     return DeviceInfoResult(
@@ -27,9 +25,7 @@ final deviceInfoProvider = ViewProvider<DeviceInfoResult>(
     );
   },
   onChanged: (_, next, ref) {
-    ref
-        .redux(parentIsolateProvider)
-        .dispatch(IsolateSyncDeviceInfoAction(deviceInfo: next));
+    ref.redux(parentIsolateProvider).dispatch(IsolateSyncDeviceInfoAction(deviceInfo: next));
   },
 );
 

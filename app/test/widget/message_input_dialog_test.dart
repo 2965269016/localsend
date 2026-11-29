@@ -4,9 +4,7 @@ import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/widget/dialogs/message_input_dialog.dart';
 
 void main() {
-  testWidgets('can submit a message with large text and the keyboard open', (
-    tester,
-  ) async {
+  testWidgets('can submit a message with large text and the keyboard open', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(375, 667);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -16,9 +14,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(textScaler: const TextScaler.linear(3)),
+          data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(3)),
           child: child!,
         ),
         home: const Scaffold(),

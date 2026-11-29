@@ -36,11 +36,20 @@ class SmartFileThumbnail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (bytes != null) {
-      return MemoryThumbnail(bytes: bytes, fileType: fileType);
+      return MemoryThumbnail(
+        bytes: bytes,
+        fileType: fileType,
+      );
     } else if (asset != null) {
-      return AssetThumbnail(asset: asset!, fileType: fileType);
+      return AssetThumbnail(
+        asset: asset!,
+        fileType: fileType,
+      );
     } else {
-      return FilePathThumbnail(path: path, fileType: fileType);
+      return FilePathThumbnail(
+        path: path,
+        fileType: fileType,
+      );
     }
   }
 }
@@ -49,7 +58,10 @@ class AssetThumbnail extends StatelessWidget {
   final AssetEntity asset;
   final FileType fileType;
 
-  const AssetThumbnail({required this.asset, required this.fileType});
+  const AssetThumbnail({
+    required this.asset,
+    required this.fileType,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -69,7 +81,10 @@ class FilePathThumbnail extends StatelessWidget {
   final String? path;
   final FileType fileType;
 
-  const FilePathThumbnail({required this.path, required this.fileType});
+  const FilePathThumbnail({
+    required this.path,
+    required this.fileType,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -90,8 +105,7 @@ class FilePathThumbnail extends StatelessWidget {
       } else {
         thumbnail = Image.file(
           File(path!),
-          cacheWidth:
-              64, // reduce memory with low cached size; do not set cacheHeight because the image must keep its ratio
+          cacheWidth: 64, // reduce memory with low cached size; do not set cacheHeight because the image must keep its ratio
           errorBuilder: (_, _, _) => Padding(
             padding: const EdgeInsets.all(10),
             child: Icon(fileType.icon, size: 32),
@@ -102,7 +116,10 @@ class FilePathThumbnail extends StatelessWidget {
       thumbnail = null;
     }
 
-    return _Thumbnail(thumbnail: thumbnail, icon: fileType.icon);
+    return _Thumbnail(
+      thumbnail: thumbnail,
+      icon: fileType.icon,
+    );
   }
 }
 
@@ -122,9 +139,7 @@ class MemoryThumbnail extends StatelessWidget {
     final Widget? thumbnail;
     if (bytes != null) {
       thumbnail = Padding(
-        padding: fileType == FileType.apk
-            ? const EdgeInsets.all(50)
-            : EdgeInsets.zero,
+        padding: fileType == FileType.apk ? const EdgeInsets.all(50) : EdgeInsets.zero,
         child: Image.memory(
           bytes!,
           errorBuilder: (_, _, _) => Padding(
@@ -137,7 +152,11 @@ class MemoryThumbnail extends StatelessWidget {
       thumbnail = null;
     }
 
-    return _Thumbnail(thumbnail: thumbnail, icon: fileType.icon, size: size);
+    return _Thumbnail(
+      thumbnail: thumbnail,
+      icon: fileType.icon,
+      size: size,
+    );
   }
 }
 

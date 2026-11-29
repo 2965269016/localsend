@@ -15,9 +15,7 @@ const _categories = {
 
 List<ChangelogRelease> parseChangelog(String markdown) {
   return [
-    for (final section
-        in markdown.split(RegExp(r'^## ', multiLine: true)).skip(1))
-      _parseRelease(const LineSplitter().convert(section.trim())),
+    for (final section in markdown.split(RegExp(r'^## ', multiLine: true)).skip(1)) _parseRelease(const LineSplitter().convert(section.trim())),
   ];
 }
 
@@ -46,12 +44,7 @@ ChangelogRelease _parseRelease(List<String> lines) {
 ChangelogEntry _parseEntry(String entry) {
   final match = _entry.firstMatch(entry);
   if (match == null) {
-    return ChangelogEntry(
-      category: ChangelogCategory.other,
-      scopes: const [],
-      breaking: false,
-      text: entry,
-    );
+    return ChangelogEntry(category: ChangelogCategory.other, scopes: const [], breaking: false, text: entry);
   }
   final type = match.group(1)!;
   final category = _categories[type];
@@ -71,8 +64,7 @@ ChangelogEntry _parseEntry(String entry) {
 /// Whether [version] is a later release than [other], for dotted numeric versions such as `1.19.0`.
 bool isNewerVersion(String version, String other) {
   final [a, b] = [
-    for (final v in [version, other])
-      v.split('.').map((part) => int.tryParse(part) ?? 0).toList(),
+    for (final v in [version, other]) v.split('.').map((part) => int.tryParse(part) ?? 0).toList(),
   ];
   for (var i = 0; i < a.length && i < b.length; i++) {
     if (a[i] != b[i]) {

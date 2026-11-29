@@ -32,8 +32,7 @@ class _CustomColorDialogState extends State<CustomColorDialog> {
             ColorPickerType.accent: false,
             ColorPickerType.wheel: true,
           },
-          showColorCode:
-              true, // editable field, so manual HEX input stays possible
+          showColorCode: true, // editable field, so manual HEX input stays possible
           colorCodeHasColor: true,
           enableShadesSelection: false,
           copyPasteBehavior: const ColorPickerCopyPasteBehavior(

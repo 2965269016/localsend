@@ -21,9 +21,7 @@ class ResponsiveListView extends StatelessWidget {
     EdgeInsets? tabletPadding,
     required Widget this.child,
     super.key,
-  }) : desktopPadding =
-           tabletPadding ??
-           const EdgeInsets.symmetric(horizontal: 10, vertical: 30),
+  }) : desktopPadding = tabletPadding ?? const EdgeInsets.symmetric(horizontal: 10, vertical: 30),
        children = null,
        itemCount = null,
        itemBuilder = null;
@@ -35,9 +33,7 @@ class ResponsiveListView extends StatelessWidget {
     EdgeInsets? tabletPadding,
     required List<Widget> this.children,
     super.key,
-  }) : desktopPadding =
-           tabletPadding ??
-           const EdgeInsets.symmetric(horizontal: 10, vertical: 30),
+  }) : desktopPadding = tabletPadding ?? const EdgeInsets.symmetric(horizontal: 10, vertical: 30),
        child = null,
        itemCount = null,
        itemBuilder = null;
@@ -50,9 +46,7 @@ class ResponsiveListView extends StatelessWidget {
     required int this.itemCount,
     required IndexedWidgetBuilder this.itemBuilder,
     super.key,
-  }) : desktopPadding =
-           tabletPadding ??
-           const EdgeInsets.symmetric(horizontal: 10, vertical: 30),
+  }) : desktopPadding = tabletPadding ?? const EdgeInsets.symmetric(horizontal: 10, vertical: 30),
        children = null,
        child = null;
 
@@ -64,9 +58,7 @@ class ResponsiveListView extends StatelessWidget {
           constraints: BoxConstraints(maxWidth: maxWidth),
           child: ResponsiveBuilder(
             builder: (sizingInformation) {
-              final resolvedPadding = sizingInformation.isDesktop
-                  ? desktopPadding
-                  : padding;
+              final resolvedPadding = sizingInformation.isDesktop ? desktopPadding : padding;
               return ListView.builder(
                 controller: controller,
                 padding: resolvedPadding.copyWith(
@@ -87,13 +79,11 @@ class ResponsiveListView extends StatelessWidget {
             constraints: BoxConstraints(maxWidth: maxWidth),
             child: ResponsiveBuilder(
               builder: (sizingInformation) {
-                final bottom = sizingInformation.isDesktop
-                    ? desktopPadding.bottom
-                    : padding.bottom;
+                final bottom = sizingInformation.isDesktop ? desktopPadding.bottom : padding.bottom;
                 return Padding(
-                  padding:
-                      (sizingInformation.isDesktop ? desktopPadding : padding)
-                          .copyWith(bottom: bottom + getNavBarPadding(context)),
+                  padding: (sizingInformation.isDesktop ? desktopPadding : padding).copyWith(
+                    bottom: bottom + getNavBarPadding(context),
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: children!,

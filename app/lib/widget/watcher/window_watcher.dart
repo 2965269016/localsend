@@ -15,7 +15,10 @@ final _logger = Logger('WindowWatcher');
 class WindowWatcher extends StatefulWidget {
   final Widget child;
 
-  const WindowWatcher({required this.child, super.key});
+  const WindowWatcher({
+    required this.child,
+    super.key,
+  });
 
   @override
   State<WindowWatcher> createState() => _WindowWatcherState();
@@ -26,13 +29,11 @@ class WindowWatcher extends StatefulWidget {
   }
 }
 
-class _WindowWatcherState extends State<WindowWatcher>
-    with WindowListener, Refena {
+class _WindowWatcherState extends State<WindowWatcher> with WindowListener, Refena {
   static WindowDimensionsController? _dimensionsController;
   static Stopwatch s = Stopwatch();
 
-  WindowDimensionsController _ensureDimensionsProvider() =>
-      ref.watch(windowDimensionProvider);
+  WindowDimensionsController _ensureDimensionsProvider() => ref.watch(windowDimensionProvider);
 
   @override
   Widget build(BuildContext context) {
@@ -70,10 +71,7 @@ class _WindowWatcherState extends State<WindowWatcher>
       s.reset();
       final windowOffset = await windowManager.getPosition();
       final windowSize = await windowManager.getSize();
-      await _dimensionsController?.storeDimensions(
-        windowOffset: windowOffset,
-        windowSize: windowSize,
-      );
+      await _dimensionsController?.storeDimensions(windowOffset: windowOffset, windowSize: windowSize);
     }
   }
 
@@ -93,10 +91,7 @@ class _WindowWatcherState extends State<WindowWatcher>
   Future<void> onWindowClose() async {
     final windowOffset = await windowManager.getPosition();
     final windowSize = await windowManager.getSize();
-    await _dimensionsController?.storeDimensions(
-      windowOffset: windowOffset,
-      windowSize: windowSize,
-    );
+    await _dimensionsController?.storeDimensions(windowOffset: windowOffset, windowSize: windowSize);
 
     if (!checkPlatformIsDesktop()) {
       return;
