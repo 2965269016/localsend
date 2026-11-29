@@ -33,6 +33,13 @@ jobs:
       - name: Remove proprietary dependencies
         run: sh support/scripts/remove_proprietary_dependencies.sh
 
+      # connectivity_plus 7.3.1 fails to compile against the default Xcode on
+      # macos-15 (NWPath.isUltraConstrained is not visible in the new SDK).
+      - name: Pin Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: '16.4.0'
+
       - name: Install Rust
         uses: actions-rs/toolchain@v1
         with:

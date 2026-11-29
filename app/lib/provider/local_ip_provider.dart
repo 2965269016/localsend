@@ -100,12 +100,7 @@ Future<List<String>> _getIp({
   );
   for (final interface in interfaces) {
     for (final address in interface.addresses) {
-      if (address.type == InternetAddressType.IPv6 && address.scopeId != 0) {
-        // Link-local IPv6 is only reachable with its scope.
-        nativeResult.add('${address.address}%${address.scopeId}');
-      } else {
-        nativeResult.add(address.address);
-      }
+      nativeResult.add(address.address);
     }
   }
 

@@ -27,10 +27,11 @@ class IpHelper {
       return false;
     }
     final address = InternetAddress.tryParse(host.split('%').first);
-    if (address == null || !address.address.contains(':')) {
+    if (address == null || address.type != InternetAddressType.IPv6) {
       return false;
     }
-    return address.segments[0] & 0xffc0 == 0xfe80;
+    final bytes = address.rawAddress;
+    return bytes[0] == 0xfe && bytes[1] & 0xc0 == 0x80;
   }
 
   /// The address family a channel's host belongs to, for display.

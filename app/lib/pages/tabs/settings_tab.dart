@@ -484,10 +484,8 @@ class SettingsTab extends StatelessWidget {
                           ),
                       ],
                       onChanged: (preference) async {
-                        if (preference != null) {
-                          final notifier = ref.notifier(settingsProvider);
-                          await notifier.setAddressFamilyPreference(preference);
-                        }
+                        final notifier = ref.notifier(settingsProvider);
+                        await notifier.setAddressFamilyPreference(preference);
                       },
                     ),
                   ),
