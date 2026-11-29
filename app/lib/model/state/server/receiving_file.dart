@@ -10,7 +10,8 @@ class ReceivingFile with ReceivingFileMappable {
   final String? desiredName; // not null when accepted
   final String? path; // when finished
   final bool savedToGallery; // when finished
-  final String? errorMessage; // when failed; the live status is tracked in fileTransferProvider
+  final String?
+  errorMessage; // when failed; the live status is tracked in fileTransferProvider
 
   const ReceivingFile({
     required this.file,

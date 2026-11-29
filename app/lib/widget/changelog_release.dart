@@ -8,7 +8,11 @@ class ChangelogReleaseCard extends StatelessWidget {
   final EdgeInsets margin;
   final Widget child;
 
-  const ChangelogReleaseCard({this.margin = EdgeInsets.zero, required this.child, super.key});
+  const ChangelogReleaseCard({
+    this.margin = EdgeInsets.zero,
+    required this.child,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +30,11 @@ class ChangelogReleaseTitle extends StatelessWidget {
   final ChangelogRelease release;
   final String title;
 
-  const ChangelogReleaseTitle({required this.release, required this.title, super.key});
+  const ChangelogReleaseTitle({
+    required this.release,
+    required this.title,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -35,8 +43,15 @@ class ChangelogReleaseTitle extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-        if (date != null) Text(SystemDateTimeFormatter.date(context, date), style: textTheme.bodyMedium),
+        Text(
+          title,
+          style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+        ),
+        if (date != null)
+          Text(
+            SystemDateTimeFormatter.date(context, date),
+            style: textTheme.bodyMedium,
+          ),
       ],
     );
   }
@@ -72,7 +87,11 @@ class ChangelogReleaseBody extends StatelessWidget {
         _ => 'monospace',
       },
     );
-    final scopeBadgeColor = Color.lerp(colors.secondaryContainer, Colors.white, 0.3)!;
+    final scopeBadgeColor = Color.lerp(
+      colors.secondaryContainer,
+      Colors.white,
+      0.3,
+    )!;
     // The changelog is only available in English, so it is laid out left-to-right in every locale.
     return Directionality(
       textDirection: TextDirection.ltr,
@@ -94,7 +113,12 @@ class ChangelogReleaseBody extends StatelessWidget {
                   children: [
                     Icon(icon, size: 18, color: colors.primary),
                     const SizedBox(width: 8),
-                    Text(label, style: theme.textTheme.titleSmall?.copyWith(color: colors.primary)),
+                    Text(
+                      label,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: colors.primary,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -112,8 +136,17 @@ class ChangelogReleaseBody extends StatelessWidget {
                             TextSpan(
                               children: [
                                 for (final scope in entry.scopes)
-                                  _badge(_scopeLabels[scope.toLowerCase()] ?? scope, scopeBadgeColor, colors.onSecondaryContainer),
-                                if (entry.breaking) _badge('Breaking change', colors.warning.withValues(alpha: 0.15), colors.warning),
+                                  _badge(
+                                    _scopeLabels[scope.toLowerCase()] ?? scope,
+                                    scopeBadgeColor,
+                                    colors.onSecondaryContainer,
+                                  ),
+                                if (entry.breaking)
+                                  _badge(
+                                    'Breaking change',
+                                    colors.warning.withValues(alpha: 0.15),
+                                    colors.warning,
+                                  ),
                                 ..._spansWithInlineCode(entry.text, codeStyle),
                               ],
                             ),
@@ -134,13 +167,18 @@ InlineSpan _badge(String label, Color backgroundColor, Color foregroundColor) {
     alignment: PlaceholderAlignment.middle,
     child: Padding(
       padding: const EdgeInsets.only(right: 6),
-      child: DeviceBadge(backgroundColor: backgroundColor, foregroundColor: foregroundColor, label: label),
+      child: DeviceBadge(
+        backgroundColor: backgroundColor,
+        foregroundColor: foregroundColor,
+        label: label,
+      ),
     ),
   );
 }
 
 List<InlineSpan> _spansWithInlineCode(String text, TextStyle codeStyle) {
   return [
-    for (final (index, segment) in text.split('`').indexed) TextSpan(text: segment, style: index.isOdd ? codeStyle : null),
+    for (final (index, segment) in text.split('`').indexed)
+      TextSpan(text: segment, style: index.isOdd ? codeStyle : null),
   ];
 }

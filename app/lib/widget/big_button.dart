@@ -23,15 +23,22 @@ class BigButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final sizingInformation = SizingInformation(MediaQuery.sizeOf(context).width);
-    final buttonWidth = width ?? (sizingInformation.isDesktop ? desktopWidth : mobileWidth);
+    final sizingInformation = SizingInformation(
+      MediaQuery.sizeOf(context).width,
+    );
+    final buttonWidth =
+        width ?? (sizingInformation.isDesktop ? desktopWidth : mobileWidth);
     return SizedBox(
       width: buttonWidth,
       height: 65.0,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
-          backgroundColor: filled ? colorScheme.primary : colorScheme.secondaryContainerIfDark,
-          foregroundColor: filled ? colorScheme.onPrimary : colorScheme.onSecondaryContainerIfDark,
+          backgroundColor: filled
+              ? colorScheme.primary
+              : colorScheme.secondaryContainerIfDark,
+          foregroundColor: filled
+              ? colorScheme.onPrimary
+              : colorScheme.onSecondaryContainerIfDark,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
           ),

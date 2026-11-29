@@ -13,7 +13,9 @@ abstract class SessionState {
 }
 
 @MappableClass()
-class ReceiveSessionState with ReceiveSessionStateMappable implements SessionState {
+class ReceiveSessionState
+    with ReceiveSessionStateMappable
+    implements SessionState {
   final String sessionId;
 
   @override
@@ -63,7 +65,8 @@ class ReceiveSessionState with ReceiveSessionStateMappable implements SessionSta
 
   /// Returns true if this is a "message request", even if it is too large for [message].
   /// See [isMessageRequestOf].
-  bool get isMessageRequest => isMessageRequestOf(files.values.map((f) => f.file));
+  bool get isMessageRequest =>
+      isMessageRequestOf(files.values.map((f) => f.file));
 
   /// Returns true if this request contains files having a directory path.
   /// "Save to gallery" is disabled for such requests.

@@ -72,7 +72,8 @@ const _showToken = 'ls_show_token';
 const _aliasKey = 'ls_alias';
 const _themeKey = 'ls_theme'; // now called brightness
 const _colorKey = 'ls_color';
-const _customColorKey = 'ls_custom_color'; // RRGGBB hex, used by ColorMode.custom
+const _customColorKey =
+    'ls_custom_color'; // RRGGBB hex, used by ColorMode.custom
 const _localeKey = 'ls_locale';
 const _portKey = 'ls_port';
 const _networkWhitelistKey = 'ls_network_whitelist';
@@ -82,7 +83,8 @@ const _multicastGroupKey = 'ls_multicast_group';
 const _destinationKey = 'ls_destination';
 const _saveToGallery = 'ls_save_to_gallery';
 const _saveToHistory = 'ls_save_to_history';
-const _quickSave = 'ls_quick_save'; // a QuickSaveMode; was a bool until storage version 2 ('ls_quick_save_from_favorites' is merged into this key)
+const _quickSave =
+    'ls_quick_save'; // a QuickSaveMode; was a bool until storage version 2 ('ls_quick_save_from_favorites' is merged into this key)
 const _receivePin = 'ls_receive_pin';
 const _autoFinish = 'ls_auto_finish';
 const _minimizeToTray = 'ls_minimize_to_tray';
@@ -117,7 +119,12 @@ class PersistenceService {
 
     final portableStore = SharedPreferencesPortable();
     bool usingLegacyStore = false;
-    if (checkPlatform(const [TargetPlatform.windows, TargetPlatform.linux, TargetPlatform.macOS]) && portableStore.exists()) {
+    if (checkPlatform(const [
+          TargetPlatform.windows,
+          TargetPlatform.linux,
+          TargetPlatform.macOS,
+        ]) &&
+        portableStore.exists()) {
       _logger.info('Using portable settings.');
       SharedPreferencesStorePlatform.instance = portableStore;
     } else if (defaultTargetPlatform == TargetPlatform.windows) {
@@ -127,17 +134,27 @@ class PersistenceService {
         SharedPreferencesStorePlatform.instance = legacyStore;
         usingLegacyStore = true;
       } else {
-        SharedPreferencesStorePlatform.instance = SharedPreferencesFile(filePath: _windowsFile);
+        SharedPreferencesStorePlatform.instance = SharedPreferencesFile(
+          filePath: _windowsFile,
+        );
       }
     }
 
     final bool isFirstAppStart;
-    final existingPrefs = await SharedPreferencesStorePlatform.instance.getAll();
+    final existingPrefs = await SharedPreferencesStorePlatform.instance
+        .getAll();
     final existingVersion = existingPrefs['flutter.$_version'] as int?;
     _logger.info('Existing version: $existingVersion');
-    isFirstAppStart = existingVersion == null && !usingLegacyStore && !existingPrefs.keys.any((key) => key.startsWith('flutter.ls_'));
+    isFirstAppStart =
+        existingVersion == null &&
+        !usingLegacyStore &&
+        !existingPrefs.keys.any((key) => key.startsWith('flutter.ls_'));
     if (isFirstAppStart) {
-      await SharedPreferencesStorePlatform.instance.setValue('Int', 'flutter.$_version', _latestVersion);
+      await SharedPreferencesStorePlatform.instance.setValue(
+        'Int',
+        'flutter.$_version',
+        _latestVersion,
+      );
     } else {
       // Unversioned profiles in the current store may already contain string modes.
       // Only apply the repair migration; older migrations would replace those modes.
@@ -151,7 +168,10 @@ class PersistenceService {
       prefs = await SharedPreferences.getInstance();
     } catch (e) {
       if (checkPlatform([TargetPlatform.windows])) {
-        _logger.info('Could not initialize SharedPreferences, trying to delete corrupted settings file', e);
+        _logger.info(
+          'Could not initialize SharedPreferences, trying to delete corrupted settings file',
+          e,
+        );
         File(_windowsFile).deleteSync();
         prefs = await SharedPreferences.getInstance();
       } else {
@@ -176,13 +196,18 @@ class PersistenceService {
     }
 
     if (prefs.getString(_securityContext) == null) {
-      await prefs.setString(_securityContext, jsonEncode(await generateSecurityContext()));
+      await prefs.setString(
+        _securityContext,
+        jsonEncode(await generateSecurityContext()),
+      );
     }
 
     if (isFirstAppStart) {
       final systemAnimations = await getSystemAnimationsStatus();
       if (!systemAnimations) {
-        _logger.info('System animations are disabled, disabling animations in the app.');
+        _logger.info(
+          'System animations are disabled, disabling animations in the app.',
+        );
         await prefs.setBool(_enableAnimations, false);
       }
     }
@@ -191,8 +216,12 @@ class PersistenceService {
       await _initColorSetting(prefs, supportsDynamicColors);
     } else {
       // fix when device does not support dynamic colors
-      final supported = supportsDynamicColors ? ColorMode.values : ColorMode.values.where((e) => e != ColorMode.system);
-      final colorMode = supported.firstWhereOrNull((color) => color.name == prefs.getString(_colorKey));
+      final supported = supportsDynamicColors
+          ? ColorMode.values
+          : ColorMode.values.where((e) => e != ColorMode.system);
+      final colorMode = supported.firstWhereOrNull(
+        (color) => color.name == prefs.getString(_colorKey),
+      );
       if (colorMode == null) {
         await _initColorSetting(prefs, supportsDynamicColors);
       }
@@ -204,17 +233,24 @@ class PersistenceService {
     if (prefs.getBool(launchAtStartupLegacyKey) == true) {
       _logger.info('Enable auto start on legacy settings');
       await prefs.remove(launchAtStartupLegacyKey);
-      await enableAutoStart(startHidden: prefs.getBool(launchMinimizedLegacyKey) == true);
+      await enableAutoStart(
+        startHidden: prefs.getBool(launchMinimizedLegacyKey) == true,
+      );
       await prefs.remove(launchMinimizedLegacyKey);
     }
 
     return PersistenceService._(prefs, isFirstAppStart);
   }
 
-  static Future<void> _initColorSetting(SharedPreferences prefs, bool supportsDynamicColors) async {
+  static Future<void> _initColorSetting(
+    SharedPreferences prefs,
+    bool supportsDynamicColors,
+  ) async {
     await prefs.setString(
       _colorKey,
-      checkPlatform([TargetPlatform.android]) && supportsDynamicColors ? ColorMode.system.name : ColorMode.localsend.name,
+      checkPlatform([TargetPlatform.android]) && supportsDynamicColors
+          ? ColorMode.system.name
+          : ColorMode.localsend.name,
     );
   }
 
@@ -259,21 +295,29 @@ class PersistenceService {
 
   List<ReceiveHistoryEntry> getReceiveHistory() {
     final historyRaw = _prefs.getStringList(_receiveHistory) ?? [];
-    return historyRaw.map((entry) => ReceiveHistoryEntry.fromJson(jsonDecode(entry))).toList();
+    return historyRaw
+        .map((entry) => ReceiveHistoryEntry.fromJson(jsonDecode(entry)))
+        .toList();
   }
 
   Future<void> setReceiveHistory(List<ReceiveHistoryEntry> entries) async {
-    final historyRaw = entries.map((entry) => jsonEncode(entry.toJson())).toList();
+    final historyRaw = entries
+        .map((entry) => jsonEncode(entry.toJson()))
+        .toList();
     await _prefs.setStringList(_receiveHistory, historyRaw);
   }
 
   List<FavoriteDevice> getFavorites() {
     final favoritesRaw = _prefs.getStringList(_favorites) ?? [];
-    return favoritesRaw.map((entry) => FavoriteDevice.fromJson(jsonDecode(entry))).toList();
+    return favoritesRaw
+        .map((entry) => FavoriteDevice.fromJson(jsonDecode(entry)))
+        .toList();
   }
 
   Future<void> setFavorites(List<FavoriteDevice> entries) async {
-    final favoritesRaw = entries.map((entry) => jsonEncode(entry.toJson())).toList();
+    final favoritesRaw = entries
+        .map((entry) => jsonEncode(entry.toJson()))
+        .toList();
     await _prefs.setStringList(_favorites, favoritesRaw);
   }
 
@@ -294,7 +338,8 @@ class PersistenceService {
     if (value == null) {
       return ThemeMode.system;
     }
-    return ThemeMode.values.firstWhereOrNull((theme) => theme.name == value) ?? ThemeMode.system;
+    return ThemeMode.values.firstWhereOrNull((theme) => theme.name == value) ??
+        ThemeMode.system;
   }
 
   Future<void> setTheme(ThemeMode theme) async {
@@ -306,7 +351,8 @@ class PersistenceService {
     if (value == null) {
       return ColorMode.system;
     }
-    return ColorMode.values.firstWhereOrNull((color) => color.name == value) ?? ColorMode.system;
+    return ColorMode.values.firstWhereOrNull((color) => color.name == value) ??
+        ColorMode.system;
   }
 
   Future<void> setColorMode(ColorMode color) async {
@@ -323,7 +369,10 @@ class PersistenceService {
   }
 
   Future<void> setCustomColor(Color color) async {
-    await _prefs.setString(_customColorKey, color.toARGB32().toRadixString(16).padLeft(8, '0').substring(2));
+    await _prefs.setString(
+      _customColorKey,
+      color.toARGB32().toRadixString(16).padLeft(8, '0').substring(2),
+    );
   }
 
   AppLocale? getLocale() {
@@ -331,7 +380,9 @@ class PersistenceService {
     if (value == null) {
       return null;
     }
-    return AppLocale.values.firstWhereOrNull((locale) => locale.languageTag == value);
+    return AppLocale.values.firstWhereOrNull(
+      (locale) => locale.languageTag == value,
+    );
   }
 
   Future<void> setLocale(AppLocale? locale) async {
@@ -394,7 +445,9 @@ class PersistenceService {
     return _prefs.getBool(_receiveViaLinkAutoAccept) ?? false;
   }
 
-  Future<void> setReceiveViaLinkAutoAccept(bool receiveViaLinkAutoAccept) async {
+  Future<void> setReceiveViaLinkAutoAccept(
+    bool receiveViaLinkAutoAccept,
+  ) async {
     await _prefs.setBool(_receiveViaLinkAutoAccept, receiveViaLinkAutoAccept);
   }
 
@@ -424,7 +477,9 @@ class PersistenceService {
     return AddressFamilyPreference.defaultOrder;
   }
 
-  Future<void> setAddressFamilyPreference(AddressFamilyPreference preference) async {
+  Future<void> setAddressFamilyPreference(
+    AddressFamilyPreference preference,
+  ) async {
     await _prefs.setString(_addressFamilyPreference, preference.name);
   }
 
@@ -474,7 +529,10 @@ class PersistenceService {
 
   QuickSaveMode getQuickSave() {
     final value = _prefs.getString(_quickSave);
-    return QuickSaveMode.values.firstWhereOrNull((mode) => mode.name == value) ?? QuickSaveMode.paired;
+    return QuickSaveMode.values.firstWhereOrNull(
+          (mode) => mode.name == value,
+        ) ??
+        QuickSaveMode.paired;
   }
 
   Future<void> setQuickSave(QuickSaveMode mode) async {
@@ -518,7 +576,10 @@ class PersistenceService {
   }
 
   SendMode getSendMode() {
-    return SendMode.values.firstWhereOrNull((m) => m.name == _prefs.getString(_sendMode)) ?? SendMode.single;
+    return SendMode.values.firstWhereOrNull(
+          (m) => m.name == _prefs.getString(_sendMode),
+        ) ??
+        SendMode.single;
   }
 
   Future<void> setSendMode(SendMode mode) async {
@@ -561,10 +622,7 @@ class PersistenceService {
       return null;
     }
 
-    return WindowDimensions(
-      position: position,
-      size: size,
-    );
+    return WindowDimensions(position: position, size: size);
   }
 
   Future<void> setSaveWindowPlacement(bool savePlacement) async {
@@ -593,7 +651,9 @@ class PersistenceService {
   }
 
   DeviceType? getDeviceType() {
-    return DeviceType.values.firstWhereOrNull((m) => m.name == _prefs.getString(_deviceType));
+    return DeviceType.values.firstWhereOrNull(
+      (m) => m.name == _prefs.getString(_deviceType),
+    );
   }
 
   Future<void> setDeviceType(DeviceType deviceType) async {

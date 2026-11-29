@@ -9,7 +9,8 @@ import 'package:system_date_time_format/system_date_time_format.dart';
 // and user-selected system formats, which locale data alone may not reflect.
 
 class SystemDateTimeFormatter {
-  static String dateTime(BuildContext context, DateTime value) => '${date(context, value)} ${time(context, value)}';
+  static String dateTime(BuildContext context, DateTime value) =>
+      '${date(context, value)} ${time(context, value)}';
 
   static String date(BuildContext context, DateTime value) {
     final pattern = SystemDateTimeFormat.of(context).datePattern;
@@ -35,7 +36,9 @@ class SystemDateTimeFormatter {
 
   /// Fields intl mishandles: unknown letters (e.g. `B`) print literally, time zones (`v`, `z`, `Z`) print nothing,
   /// .NET-style `ddd` prints a padded day, `EEEEEE` throws.
-  static final _unsupportedField = RegExp(r'(?![GyMkSEahKHcLQdDms])[A-Za-z]|d{3,}|E{6,}');
+  static final _unsupportedField = RegExp(
+    r'(?![GyMkSEahKHcLQdDms])[A-Za-z]|d{3,}|E{6,}',
+  );
 
   static bool _isSupported(String pattern) {
     final parts = pattern.split("'");
@@ -57,9 +60,17 @@ class SystemDateTimeFormatter {
   }
 
   static String get _locale {
-    return _verified(WidgetsBinding.instance.platformDispatcher.locale.toString()) ?? _verified(LocaleSettings.currentLocale.languageTag) ?? 'en';
+    return _verified(
+          WidgetsBinding.instance.platformDispatcher.locale.toString(),
+        ) ??
+        _verified(LocaleSettings.currentLocale.languageTag) ??
+        'en';
   }
 
   /// Resolves e.g. `de_DE` to `de` and `pt-BR` to `pt`, or null if intl has no date symbols for the language.
-  static String? _verified(String locale) => Intl.verifiedLocale(locale, DateFormat.localeExists, onFailure: (_) => null);
+  static String? _verified(String locale) => Intl.verifiedLocale(
+    locale,
+    DateFormat.localeExists,
+    onFailure: (_) => null,
+  );
 }

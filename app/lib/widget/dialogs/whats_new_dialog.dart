@@ -10,7 +10,10 @@ class WhatsNewDialog extends StatelessWidget {
   const WhatsNewDialog({required this.release, super.key});
 
   /// Returns whether the user asked to see the full changelog.
-  static Future<bool> open(BuildContext context, ChangelogRelease release) async {
+  static Future<bool> open(
+    BuildContext context,
+    ChangelogRelease release,
+  ) async {
     final showChangelog = await showDialog<bool>(
       context: context,
       builder: (_) => WhatsNewDialog(release: release),

@@ -14,7 +14,8 @@ import 'package:localsend_app/util/native/web_pages_loader.dart';
 import 'package:localsend_isolates/constants.dart';
 import 'package:localsend_isolates/isolate.dart';
 import 'package:localsend_isolates/model/dto/multicast_dto.dart';
-import 'package:localsend_isolates/rust/api/server.dart' show WebI18n, WebMode, WebParams;
+import 'package:localsend_isolates/rust/api/server.dart'
+    show WebI18n, WebMode, WebParams;
 import 'package:localsend_isolates/util/rust.dart';
 import 'package:logging/logging.dart';
 import 'package:refena_flutter/refena_flutter.dart';
@@ -35,7 +36,13 @@ final serverProvider = NotifierProvider<ServerService, ServerState?>(
   onChanged: (_, next, ref) {
     final settings = ref.read(settingsProvider);
     final syncState = ref.read(parentIsolateProvider).syncState;
-    final syncStatePrev = (syncState.alias, syncState.port, syncState.protocol, syncState.serverRunning, syncState.download);
+    final syncStatePrev = (
+      syncState.alias,
+      syncState.port,
+      syncState.protocol,
+      syncState.serverRunning,
+      syncState.download,
+    );
     final syncStateNext = (
       next?.alias ?? settings.alias,
       next?.port ?? settings.port,
@@ -85,7 +92,8 @@ class ServerService extends Notifier<ServerState?> {
   /// The default (equality) strategy runs the dart_mappable deep equality which
   /// walks the whole files map on every change, making state updates O(n) per received file.
   @override
-  bool updateShouldNotify(ServerState? prev, ServerState? next) => !identical(prev, next);
+  bool updateShouldNotify(ServerState? prev, ServerState? next) =>
+      !identical(prev, next);
 
   /// The debug observer stringifies the state on every change,
   /// so large file maps must be summarized to keep transfers responsive in debug mode.
@@ -95,7 +103,10 @@ class ServerService extends Notifier<ServerState?> {
     if (session == null || session.files.length <= 10) {
       return state.toString();
     }
-    return state!.copyWith(session: session.copyWith(files: {})).toString().replaceFirst('files: {}', 'files: <${session.files.length} files>');
+    return state!
+        .copyWith(session: session.copyWith(files: {}))
+        .toString()
+        .replaceFirst('files: {}', 'files: <${session.files.length} files>');
   }
 
   /// Starts the server from user settings.
@@ -136,7 +147,13 @@ class ServerService extends Notifier<ServerState?> {
 
     // The server isolate derives its configuration from the sync state,
     // so it must be published before the start task.
-    _syncServerState(alias: alias, port: port, https: https, serverRunning: true, download: web is WebShareDownload);
+    _syncServerState(
+      alias: alias,
+      port: port,
+      https: https,
+      serverRunning: true,
+      download: web is WebShareDownload,
+    );
 
     final settings = ref.read(settingsProvider);
     // Custom pages provided by the user next to the executable, if any.
@@ -156,7 +173,8 @@ class ServerService extends Notifier<ServerState?> {
               mode: switch (web) {
                 WebShareDownload(:final state, :final pin) => WebMode.download(
                   files: {
-                    for (final entry in state.files.entries) entry.key: entry.value.file.toRust(),
+                    for (final entry in state.files.entries)
+                      entry.key: entry.value.file.toRust(),
                   },
                   pin: pin,
                 ),
@@ -206,7 +224,13 @@ class ServerService extends Notifier<ServerState?> {
       await started.future;
     } catch (e) {
       await subscription.cancel();
-      _syncServerState(alias: alias, port: port, https: https, serverRunning: false, download: false);
+      _syncServerState(
+        alias: alias,
+        port: port,
+        https: https,
+        serverRunning: false,
+        download: false,
+      );
       _logger.warning('Failed to start server', e);
       rethrow;
     }
@@ -222,7 +246,9 @@ class ServerService extends Notifier<ServerState?> {
     );
 
     state = newServerState;
-    _logger.info('Server started. (Port: $port, ${https ? 'HTTPS' : 'HTTP'} only)');
+    _logger.info(
+      'Server started. (Port: $port, ${https ? 'HTTPS' : 'HTTP'} only)',
+    );
     return newServerState;
   }
 
@@ -230,7 +256,9 @@ class ServerService extends Notifier<ServerState?> {
     _logger.info('Stopping server...');
     await _subscription?.cancel();
     _subscription = null;
-    await ref.redux(parentIsolateProvider).dispatchAsync(IsolateHttpServerStopAction());
+    await ref
+        .redux(parentIsolateProvider)
+        .dispatchAsync(IsolateHttpServerStopAction());
     state = null;
     _logger.info('Server stopped.');
   }
@@ -287,7 +315,9 @@ class ServerService extends Notifier<ServerState?> {
     required List<CrossFile> files,
     String? pin,
   }) async {
-    final webDownloadState = await _sendController.buildWebDownloadState(files: files);
+    final webDownloadState = await _sendController.buildWebDownloadState(
+      files: files,
+    );
     await restartServer(
       alias: alias,
       port: port,
@@ -322,7 +352,9 @@ class ServerService extends Notifier<ServerState?> {
 
   /// Updates the auto accept setting for web download.
   void setWebDownloadAutoAccept(bool autoAccept) {
-    state = state?.updateWebDownloadState((webDownload) => webDownload.copyWith(autoAccept: autoAccept));
+    state = state?.updateWebDownloadState(
+      (webDownload) => webDownload.copyWith(autoAccept: autoAccept),
+    );
   }
 
   /// Accepts the web download request.
@@ -397,7 +429,9 @@ class ServerService extends Notifier<ServerState?> {
       );
       socket.destroy();
     } catch (e) {
-      _logger.warning('The server did not accept a probe connection: $e. Restarting server.');
+      _logger.warning(
+        'The server did not accept a probe connection: $e. Restarting server.',
+      );
       await _restartDeadServer();
     } finally {
       _probeInFlight = false;
@@ -426,7 +460,10 @@ class ServerService extends Notifier<ServerState?> {
         },
       );
     } catch (e) {
-      _logger.severe('Failed to restart the server after its listener failed', e);
+      _logger.severe(
+        'Failed to restart the server after its listener failed',
+        e,
+      );
     }
   }
 

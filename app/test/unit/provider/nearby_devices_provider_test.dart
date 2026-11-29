@@ -19,9 +19,12 @@ void main() {
       overrides: [
         persistenceProvider.overrideWithValue(MockPersistenceService()),
         parentIsolateProvider.overrideWithReducer(
-          notifier: (_) => IsolateController(initialState: ParentIsolateState.initial(_SyncState())),
+          notifier: (_) => IsolateController(
+            initialState: ParentIsolateState.initial(_SyncState()),
+          ),
           reducer: {
-            IsolateDiscoveryListenAction: (state) => (state, Stream<DiscoveryEvent>.fromIterable(events)),
+            IsolateDiscoveryListenAction: (state) =>
+                (state, Stream<DiscoveryEvent>.fromIterable(events)),
           },
         ),
       ],
@@ -32,47 +35,73 @@ void main() {
     final device = _createDevice(fingerprint: '111', alias: 'Nice Banana');
     final ref = createContainer([DiscoveryDeviceEvent(device: device)]);
 
-    await ref.redux(nearbyDevicesProvider).dispatchAsync(StartDiscoveryListener());
+    await ref
+        .redux(nearbyDevicesProvider)
+        .dispatchAsync(StartDiscoveryListener());
 
     expect(ref.read(nearbyDevicesProvider).devices, {'111': device});
-    expect(ref.read(discoveryLoggerProvider).map((e) => e.log), ['[DISCOVER] Nice Banana (192.168.1.2, model: Pixel)']);
+    expect(ref.read(discoveryLoggerProvider).map((e) => e.log), [
+      '[DISCOVER] Nice Banana (192.168.1.2, model: Pixel)',
+    ]);
   });
 
   test('Should replace a device by its updated state', () async {
-    final untested = _createDevice(fingerprint: '111', outbound: ChannelOutbound.untested);
-    final failed = _createDevice(fingerprint: '111', outbound: ChannelOutbound.failed);
-    final ref = createContainer([DiscoveryDeviceEvent(device: untested), DiscoveryDeviceEvent(device: failed)]);
+    final untested = _createDevice(
+      fingerprint: '111',
+      outbound: ChannelOutbound.untested,
+    );
+    final failed = _createDevice(
+      fingerprint: '111',
+      outbound: ChannelOutbound.failed,
+    );
+    final ref = createContainer([
+      DiscoveryDeviceEvent(device: untested),
+      DiscoveryDeviceEvent(device: failed),
+    ]);
 
-    await ref.redux(nearbyDevicesProvider).dispatchAsync(StartDiscoveryListener());
+    await ref
+        .redux(nearbyDevicesProvider)
+        .dispatchAsync(StartDiscoveryListener());
 
     expect(ref.read(nearbyDevicesProvider).devices, {'111': failed});
   });
 
   test('Should only log an unreachable device', () async {
     final device = _createDevice(fingerprint: '222', alias: 'Shy Apple');
-    final ref = createContainer([DiscoveryUnreachableEvent(device: device, error: 'connection refused')]);
+    final ref = createContainer([
+      DiscoveryUnreachableEvent(device: device, error: 'connection refused'),
+    ]);
 
-    await ref.redux(nearbyDevicesProvider).dispatchAsync(StartDiscoveryListener());
+    await ref
+        .redux(nearbyDevicesProvider)
+        .dispatchAsync(StartDiscoveryListener());
 
     expect(ref.read(nearbyDevicesProvider).devices, isEmpty);
     expect(ref.read(nearbyDevicesProvider).allDevices, isEmpty);
-    expect(ref.read(discoveryLoggerProvider).map((e) => e.log), ['[UNREACHABLE] Shy Apple (192.168.1.2:53317): connection refused']);
-  });
-
-  test('Should keep a confirmed device when it is reported unreachable afterwards', () async {
-    final device = _createDevice(fingerprint: '111');
-    final ref = createContainer([
-      DiscoveryDeviceEvent(device: device),
-      DiscoveryUnreachableEvent(
-        device: _createDevice(fingerprint: '111', alias: 'Impostor'),
-        error: 'timed out',
-      ),
+    expect(ref.read(discoveryLoggerProvider).map((e) => e.log), [
+      '[UNREACHABLE] Shy Apple (192.168.1.2:53317): connection refused',
     ]);
-
-    await ref.redux(nearbyDevicesProvider).dispatchAsync(StartDiscoveryListener());
-
-    expect(ref.read(nearbyDevicesProvider).devices, {'111': device});
   });
+
+  test(
+    'Should keep a confirmed device when it is reported unreachable afterwards',
+    () async {
+      final device = _createDevice(fingerprint: '111');
+      final ref = createContainer([
+        DiscoveryDeviceEvent(device: device),
+        DiscoveryUnreachableEvent(
+          device: _createDevice(fingerprint: '111', alias: 'Impostor'),
+          error: 'timed out',
+        ),
+      ]);
+
+      await ref
+          .redux(nearbyDevicesProvider)
+          .dispatchAsync(StartDiscoveryListener());
+
+      expect(ref.read(nearbyDevicesProvider).devices, {'111': device});
+    },
+  );
 }
 
 Device _createDevice({
@@ -91,6 +120,13 @@ Device _createDevice({
     deviceModel: 'Pixel',
     deviceType: DeviceType.mobile,
     download: false,
-    channels: [HttpChannel(host: '192.168.1.2', port: 53317, https: true, outbound: outbound)],
+    channels: [
+      HttpChannel(
+        host: '192.168.1.2',
+        port: 53317,
+        https: true,
+        outbound: outbound,
+      ),
+    ],
   );
 }

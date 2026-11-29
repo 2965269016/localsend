@@ -9,7 +9,12 @@ class ChangelogEntry {
   final bool breaking;
   final String text;
 
-  const ChangelogEntry({required this.category, required this.scopes, required this.breaking, required this.text});
+  const ChangelogEntry({
+    required this.category,
+    required this.scopes,
+    required this.breaking,
+    required this.text,
+  });
 }
 
 class ChangelogRelease {
@@ -21,5 +26,10 @@ class ChangelogRelease {
 
   final List<ChangelogEntry> entries;
 
-  const ChangelogRelease({required this.version, required this.date, required this.notes, required this.entries});
+  const ChangelogRelease({
+    required this.version,
+    required this.date,
+    required this.notes,
+    required this.entries,
+  });
 }

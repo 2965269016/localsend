@@ -12,11 +12,11 @@ class ChangelogPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(t.changelogPage.title),
-      ),
+      appBar: AppBar(title: Text(t.changelogPage.title)),
       body: FutureBuilder(
-        future: rootBundle.loadString(Assets.changelog), // ignore: discarded_futures
+        future: rootBundle.loadString(
+          Assets.changelog,
+        ), // ignore: discarded_futures
         builder: (context, data) {
           if (!data.hasData) {
             return Container();
@@ -35,7 +35,10 @@ class ChangelogPage extends StatelessWidget {
                   initiallyExpanded: index == 0,
                   shape: const Border(),
                   collapsedShape: const Border(),
-                  title: ChangelogReleaseTitle(release: release, title: release.version),
+                  title: ChangelogReleaseTitle(
+                    release: release,
+                    title: release.version,
+                  ),
                   expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
                   childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                   children: [ChangelogReleaseBody(release: release)],

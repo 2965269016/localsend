@@ -30,11 +30,18 @@ class DiscoveryDebugPage extends StatelessWidget {
                     try {
                       await Clipboard.setData(
                         ClipboardData(
-                          text: logs.map((log) => '[${_dateFormat.format(log.timestamp)}] ${log.log}').join('\n'),
+                          text: logs
+                              .map(
+                                (log) =>
+                                    '[${_dateFormat.format(log.timestamp)}] ${log.log}',
+                              )
+                              .join('\n'),
                         ),
                       );
                       if (context.mounted) {
-                        context.showSnackBar('Copied discovery logs to clipboard');
+                        context.showSnackBar(
+                          'Copied discovery logs to clipboard',
+                        );
                       }
                     } catch (e) {
                       if (context.mounted) {
@@ -51,7 +58,9 @@ class DiscoveryDebugPage extends StatelessWidget {
           Row(
             children: [
               ElevatedButton(
-                onPressed: () => ref.redux(nearbyDevicesProvider).dispatch(StartMulticastScan()),
+                onPressed: () => ref
+                    .redux(nearbyDevicesProvider)
+                    .dispatch(StartMulticastScan()),
                 child: const Text('Announce'),
               ),
               const SizedBox(width: 20),

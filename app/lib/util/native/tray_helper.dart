@@ -13,10 +13,7 @@ import 'package:window_manager/window_manager.dart';
 
 final _logger = Logger('TrayHelper');
 
-enum TrayEntry {
-  open,
-  close,
-}
+enum TrayEntry { open, close }
 
 Future<void> initTray() async {
   if (!checkPlatformHasTray()) {
@@ -37,7 +34,12 @@ Future<void> initTray() async {
         // tray_manager only resolves the asset path against the executable directory when it does not detect a sandbox,
         // and it treats $SNAP as one. The relative path would then reach libayatana-appindicator, which interprets
         // anything that is not absolute as an icon theme name. A snap sees the same paths as the host, so resolve it here.
-        icon = p.join(p.dirname(Platform.resolvedExecutable), 'data', 'flutter_assets', Assets.img.logo32White.path);
+        icon = p.join(
+          p.dirname(Platform.resolvedExecutable),
+          'data',
+          'flutter_assets',
+          Assets.img.logo32White.path,
+        );
       } else {
         icon = Assets.img.logo32White.path;
       }
@@ -48,13 +50,12 @@ Future<void> initTray() async {
     }
 
     final items = [
-      tm.MenuItem(
-        key: TrayEntry.open.name,
-        label: t.tray.open,
-      ),
+      tm.MenuItem(key: TrayEntry.open.name, label: t.tray.open),
       tm.MenuItem(
         key: TrayEntry.close.name,
-        label: defaultTargetPlatform == TargetPlatform.windows ? t.tray.closeWindows : t.tray.close,
+        label: defaultTargetPlatform == TargetPlatform.windows
+            ? t.tray.closeWindows
+            : t.tray.close,
       ),
     ];
     await tm.trayManager.setContextMenu(tm.Menu(items: items));
@@ -80,7 +81,10 @@ Future<void> hideToTray() async {
   try {
     RefenaScope.defaultRef.notifier(sleepProvider).setState((_) => true);
   } catch (e) {
-    _logger.warning('Failed to update sleep state (Refena not yet initialized)', e);
+    _logger.warning(
+      'Failed to update sleep state (Refena not yet initialized)',
+      e,
+    );
   }
 }
 
@@ -97,7 +101,10 @@ Future<void> showFromTray() async {
   try {
     RefenaScope.defaultRef.notifier(sleepProvider).setState((_) => false);
   } catch (e) {
-    _logger.warning('Failed to update sleep state (Refena not yet initialized)', e);
+    _logger.warning(
+      'Failed to update sleep state (Refena not yet initialized)',
+      e,
+    );
   }
 }
 

@@ -37,15 +37,19 @@ void main() {
   );
   final controller = SendController(
     ServerUtils(
-      refFunc: () => throw StateError('An existing share must retain its settings'),
+      refFunc: () =>
+          throw StateError('An existing share must retain its settings'),
       getState: () => state,
       getStateOrNull: () => state,
-      setState: (_) => throw StateError('Building a share must not change server state'),
+      setState: (_) =>
+          throw StateError('Building a share must not change server state'),
     ),
   );
 
   test('a single shared text file embeds its own preview', () async {
-    final result = await controller.buildWebDownloadState(files: [_file('message.txt', 'First message')]);
+    final result = await controller.buildWebDownloadState(
+      files: [_file('message.txt', 'First message')],
+    );
     expect(result.files.values.single.file.preview, 'First message');
   });
 
@@ -57,16 +61,22 @@ void main() {
         _file('picture.png', 'binary', type: FileType.image),
       ],
     );
-    expect(result.files.values.map((f) => f.file.preview), everyElement(isNull));
+    expect(
+      result.files.values.map((f) => f.file.preview),
+      everyElement(isNull),
+    );
   });
 
-  test('large browser shares retain the file contents without embedding a preview', () async {
-    final source = _file('long.txt', 'a' * 105000);
-    final result = await controller.buildWebDownloadState(files: [source]);
-    final file = result.files.values.single;
-    expect(file.file.preview, isNull);
-    expect(file.bytes, source.bytes);
-    expect(file.path, source.path);
-    expect(file.file.size, source.size);
-  });
+  test(
+    'large browser shares retain the file contents without embedding a preview',
+    () async {
+      final source = _file('long.txt', 'a' * 105000);
+      final result = await controller.buildWebDownloadState(files: [source]);
+      final file = result.files.values.single;
+      expect(file.file.preview, isNull);
+      expect(file.bytes, source.bytes);
+      expect(file.path, source.path);
+      expect(file.file.size, source.size);
+    },
+  );
 }

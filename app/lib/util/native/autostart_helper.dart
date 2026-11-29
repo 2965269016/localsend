@@ -87,7 +87,10 @@ Future<bool> isAutoStartEnabled() async {
     case TargetPlatform.macOS:
       return await getLaunchAtLogin();
     case TargetPlatform.windows:
-      return _getWindowsRegistryKey().getStringValue(_windowsRegistryKeyValue)?.contains(Platform.resolvedExecutable) ?? false;
+      return _getWindowsRegistryKey()
+              .getStringValue(_windowsRegistryKeyValue)
+              ?.contains(Platform.resolvedExecutable) ??
+          false;
     default:
       return false;
   }
@@ -105,7 +108,10 @@ Future<bool> isAutoStartHidden() async {
     case TargetPlatform.macOS:
       return await getLaunchAtLoginMinimized();
     case TargetPlatform.windows:
-      return _getWindowsRegistryKey().getStringValue(_windowsRegistryKeyValue)?.contains(startHiddenFlag) ?? false;
+      return _getWindowsRegistryKey()
+              .getStringValue(_windowsRegistryKeyValue)
+              ?.contains(startHiddenFlag) ??
+          false;
     default:
       return false;
   }
@@ -125,6 +131,11 @@ String _getLinuxFilePath(String appName) {
   // XDG base directory paths must be absolute; unset, empty, or relative values fall back to $HOME/.config.
   // https://specifications.freedesktop.org/basedir/latest/#basics
   final configHome = Platform.environment['XDG_CONFIG_HOME'];
-  final base = configHome == null || configHome.isEmpty || !Directory(configHome).isAbsolute ? '${Platform.environment['HOME']}/.config' : configHome;
+  final base =
+      configHome == null ||
+          configHome.isEmpty ||
+          !Directory(configHome).isAbsolute
+      ? '${Platform.environment['HOME']}/.config'
+      : configHome;
   return '$base/autostart/$appName.desktop';
 }

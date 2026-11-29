@@ -40,7 +40,11 @@ class _DeviceDetailsPageState extends State<DeviceDetailsPage> with Refena {
     ensureRef((ref) async {
       final logs = await ref
           .redux(parentIsolateProvider)
-          .dispatchAsyncTakeResult(IsolateDiscoveryDeviceLogsAction(fingerprint: widget.device.fingerprint));
+          .dispatchAsyncTakeResult(
+            IsolateDiscoveryDeviceLogsAction(
+              fingerprint: widget.device.fingerprint,
+            ),
+          );
       if (mounted) {
         setState(() => _logs = logs);
       }
@@ -54,7 +58,13 @@ class _DeviceDetailsPageState extends State<DeviceDetailsPage> with Refena {
         builder: (_) => FavoriteDeleteDialog(favoriteEntry),
       );
       if (result == true) {
-        await ref.redux(favoritesProvider).dispatchAsync(RemoveFavoriteAction(deviceFingerprint: widget.device.fingerprint));
+        await ref
+            .redux(favoritesProvider)
+            .dispatchAsync(
+              RemoveFavoriteAction(
+                deviceFingerprint: widget.device.fingerprint,
+              ),
+            );
       }
     } else {
       await showDialog(
@@ -70,9 +80,7 @@ class _DeviceDetailsPageState extends State<DeviceDetailsPage> with Refena {
     final favoriteEntry = ref.watch(favoritesProvider).findDevice(device);
     final httpChannels = device.channels.whereType<HttpChannel>().toList();
     return Scaffold(
-      appBar: AppBar(
-        title: Text(t.deviceDetailsPage.title),
-      ),
+      appBar: AppBar(title: Text(t.deviceDetailsPage.title)),
       body: ResponsiveListView(
         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 20),
         children: [
@@ -80,7 +88,9 @@ class _DeviceDetailsPageState extends State<DeviceDetailsPage> with Refena {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               BigButton(
-                icon: favoriteEntry != null ? Icons.favorite : Icons.favorite_border,
+                icon: favoriteEntry != null
+                    ? Icons.favorite
+                    : Icons.favorite_border,
                 label: t.deviceDetailsPage.favorite,
                 filled: favoriteEntry != null,
                 width: 120,
@@ -94,7 +104,10 @@ class _DeviceDetailsPageState extends State<DeviceDetailsPage> with Refena {
                 width: 120,
                 onTap: () async => await context.push(
                   () => VerifyPage(
-                    fingerprint: CombinedFingerprint.load(context, device.fingerprint),
+                    fingerprint: CombinedFingerprint.load(
+                      context,
+                      device.fingerprint,
+                    ),
                   ),
                 ),
               ),
@@ -109,13 +122,17 @@ class _DeviceDetailsPageState extends State<DeviceDetailsPage> with Refena {
             children: [
               for (final entry in {
                 t.deviceDetailsPage.info.name: device.alias,
-                t.deviceDetailsPage.info.version: t.deviceDetailsPage.info.protocol(version: device.version),
+                t.deviceDetailsPage.info.version: t.deviceDetailsPage.info
+                    .protocol(version: device.version),
               }.entries)
                 TableRow(
                   children: [
                     Padding(
                       padding: const EdgeInsets.only(right: 15, bottom: 5),
-                      child: Text(entry.key, style: const TextStyle(color: Colors.grey)),
+                      child: Text(
+                        entry.key,
+                        style: const TextStyle(color: Colors.grey),
+                      ),
                     ),
                     Padding(
                       padding: const EdgeInsets.only(bottom: 5),
@@ -127,14 +144,22 @@ class _DeviceDetailsPageState extends State<DeviceDetailsPage> with Refena {
           ),
           if (httpChannels.isNotEmpty) ...[
             const SizedBox(height: 20),
-            Text(t.deviceDetailsPage.channels.title, style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              t.deviceDetailsPage.channels.title,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: 10),
             _HttpChannels(alias: device.alias, channels: httpChannels),
           ],
           const SizedBox(height: 20),
           Row(
             children: [
-              Expanded(child: Text(t.deviceDetailsPage.logs.title, style: Theme.of(context).textTheme.titleMedium)),
+              Expanded(
+                child: Text(
+                  t.deviceDetailsPage.logs.title,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
               IconButton(
                 tooltip: t.general.copy,
                 icon: const Icon(Icons.copy),
@@ -144,7 +169,12 @@ class _DeviceDetailsPageState extends State<DeviceDetailsPage> with Refena {
                         try {
                           await Clipboard.setData(
                             ClipboardData(
-                              text: _logs.map((log) => '[${SystemDateTimeFormatter.time(context, log.timestamp)}] ${log.description}').join('\n'),
+                              text: _logs
+                                  .map(
+                                    (log) =>
+                                        '[${SystemDateTimeFormatter.time(context, log.timestamp)}] ${log.description}',
+                                  )
+                                  .join('\n'),
                             ),
                           );
                           if (context.mounted) {
@@ -161,7 +191,10 @@ class _DeviceDetailsPageState extends State<DeviceDetailsPage> with Refena {
           ),
           const SizedBox(height: 10),
           if (_logs.isEmpty)
-            Text(t.deviceDetailsPage.logs.empty, style: const TextStyle(color: Colors.grey))
+            Text(
+              t.deviceDetailsPage.logs.empty,
+              style: const TextStyle(color: Colors.grey),
+            )
           else
             ..._logs.map(
               (log) => Padding(
@@ -169,11 +202,11 @@ class _DeviceDetailsPageState extends State<DeviceDetailsPage> with Refena {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('[${SystemDateTimeFormatter.time(context, log.timestamp)}]'),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      child: Text(log.description),
+                    Text(
+                      '[${SystemDateTimeFormatter.time(context, log.timestamp)}]',
                     ),
+                    const SizedBox(width: 4),
+                    Expanded(child: Text(log.description)),
                   ],
                 ),
               ),
@@ -195,21 +228,24 @@ class _HttpChannels extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final outgoing = _outgoingState(channels);
-    final incoming = channels.any((c) => c.inbound != null) ? _ArrowState.works : _ArrowState.unknown;
+    final incoming = channels.any((c) => c.inbound != null)
+        ? _ArrowState.works
+        : _ArrowState.unknown;
     // The row starts with this device, so in RTL the outgoing arrow points left.
     final outgoingRightwards = Directionality.of(context) == TextDirection.ltr;
     return Card(
       margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       color: Theme.of(context).colorScheme.secondaryContainerIfDark,
       child: Padding(
         padding: const EdgeInsets.all(15),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(TransmissionMethod.http.label, style: Theme.of(context).textTheme.titleSmall),
+            Text(
+              TransmissionMethod.http.label,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
             const SizedBox(height: 10),
             Row(
               children: [
@@ -218,7 +254,9 @@ class _HttpChannels extends StatelessWidget {
                 InkWell(
                   key: const ValueKey('device_details.http_channels'),
                   borderRadius: BorderRadius.circular(8),
-                  onTap: () async => await context.pushBottomSheet(() => _HttpChannelsSheet(channels: channels)),
+                  onTap: () async => await context.pushBottomSheet(
+                    () => _HttpChannelsSheet(channels: channels),
+                  ),
                   child: Padding(
                     padding: const EdgeInsets.all(8),
                     // Stacked and shifted apart like a "swap" icon: each head reaches
@@ -228,7 +266,9 @@ class _HttpChannels extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Padding(
-                          padding: const EdgeInsetsDirectional.only(start: _swapShift),
+                          padding: const EdgeInsetsDirectional.only(
+                            start: _swapShift,
+                          ),
                           child: _DirectionArrow(
                             state: outgoing,
                             rightwards: outgoingRightwards,
@@ -252,9 +292,7 @@ class _HttpChannels extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 4),
-                Flexible(
-                  child: Text(alias, overflow: TextOverflow.ellipsis),
-                ),
+                Flexible(child: Text(alias, overflow: TextOverflow.ellipsis)),
               ],
             ),
           ],
@@ -276,16 +314,16 @@ class _HttpChannelsSheet extends StatelessWidget {
       title: TransmissionMethod.http.label,
       description: null,
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.4),
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.4,
+        ),
         child: SingleChildScrollView(
           padding: const EdgeInsets.only(top: 20),
           child: SizedBox(
             width: double.infinity,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final channel in channels) _ChannelInfo(channel),
-              ],
+              children: [for (final channel in channels) _ChannelInfo(channel)],
             ),
           ),
         ),
@@ -307,7 +345,9 @@ class _ChannelInfo extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SelectableText('${channel.addressFamilyLabel} ${channel.host}:${channel.port}'),
+          SelectableText(
+            '${channel.addressFamilyLabel} ${channel.host}:${channel.port}',
+          ),
           const SizedBox(height: 5),
           Table(
             columnWidths: const {
@@ -323,7 +363,10 @@ class _ChannelInfo extends StatelessWidget {
                   children: [
                     Padding(
                       padding: const EdgeInsets.only(right: 15, bottom: 5),
-                      child: Text(entry.key, style: const TextStyle(color: Colors.grey)),
+                      child: Text(
+                        entry.key,
+                        style: const TextStyle(color: Colors.grey),
+                      ),
                     ),
                     Padding(
                       padding: const EdgeInsets.only(bottom: 5),
@@ -370,7 +413,11 @@ class _DirectionArrow extends StatelessWidget {
   final bool rightwards;
   final String tooltip;
 
-  const _DirectionArrow({required this.state, required this.rightwards, required this.tooltip});
+  const _DirectionArrow({
+    required this.state,
+    required this.rightwards,
+    required this.tooltip,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -404,7 +451,11 @@ class _ArrowPainter extends CustomPainter {
   final bool rightwards;
   final Color color;
 
-  const _ArrowPainter({required this.state, required this.rightwards, required this.color});
+  const _ArrowPainter({
+    required this.state,
+    required this.rightwards,
+    required this.color,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -429,7 +480,11 @@ class _ArrowPainter extends CustomPainter {
       const dash = 3.0;
       const gap = 2.0;
       for (var x = 0.0; x < headStart; x += dash + gap) {
-        canvas.drawLine(Offset(x, y), Offset((x + dash).clamp(0.0, headStart), y), paint);
+        canvas.drawLine(
+          Offset(x, y),
+          Offset((x + dash).clamp(0.0, headStart), y),
+          paint,
+        );
       }
     } else {
       canvas.drawLine(Offset(0, y), Offset(headStart, y), paint);
@@ -445,7 +500,9 @@ class _ArrowPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ArrowPainter oldDelegate) {
-    return state != oldDelegate.state || rightwards != oldDelegate.rightwards || color != oldDelegate.color;
+    return state != oldDelegate.state ||
+        rightwards != oldDelegate.rightwards ||
+        color != oldDelegate.color;
   }
 }
 
@@ -475,21 +532,31 @@ extension on HttpChannel {
 
   /// The peer → this device.
   String get incomingStatus {
-    return inbound != null ? t.deviceDetailsPage.channels.works : t.deviceDetailsPage.channels.notSeen;
+    return inbound != null
+        ? t.deviceDetailsPage.channels.works
+        : t.deviceDetailsPage.channels.notSeen;
   }
 }
 
 extension on DeviceLog {
   String get description {
     return switch (event) {
-      DeviceLogOutbound(:final channel) => t.deviceDetailsPage.logs.outbound(protocol: channel.protocolLabel, host: channel.host),
-      DeviceLogOutboundFailed(:final channel, :final error) => t.deviceDetailsPage.logs.outboundFailed(
+      DeviceLogOutbound(:final channel) => t.deviceDetailsPage.logs.outbound(
         protocol: channel.protocolLabel,
         host: channel.host,
-        error: error,
       ),
-      DeviceLogInbound(:final channel) => t.deviceDetailsPage.logs.inbound(protocol: channel.protocolLabel, host: channel.host),
-      DeviceLogMulticastInbound(:final host) => t.deviceDetailsPage.logs.multicastInbound(host: host),
+      DeviceLogOutboundFailed(:final channel, :final error) =>
+        t.deviceDetailsPage.logs.outboundFailed(
+          protocol: channel.protocolLabel,
+          host: channel.host,
+          error: error,
+        ),
+      DeviceLogInbound(:final channel) => t.deviceDetailsPage.logs.inbound(
+        protocol: channel.protocolLabel,
+        host: channel.host,
+      ),
+      DeviceLogMulticastInbound(:final host) =>
+        t.deviceDetailsPage.logs.multicastInbound(host: host),
     };
   }
 }

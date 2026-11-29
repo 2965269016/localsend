@@ -25,15 +25,24 @@ Android+iOS only hotfix update.
     expect(releases[1].notes, 'Android+iOS only hotfix update.');
 
     final [feature, fix, i18n] = releases[0].entries;
-    expect((feature.category, feature.breaking), (ChangelogCategory.feature, true));
+    expect(
+      (feature.category, feature.breaking),
+      (ChangelogCategory.feature, true),
+    );
     expect(feature.scopes, ['cli']);
     expect(feature.text, 'replace `--file` with the `send` command (@otanim)');
     expect((fix.category, fix.breaking), (ChangelogCategory.fix, false));
     expect(fix.scopes, ['android', 'ios']);
     expect(fix.text, 'keep file names when saving (@Tienisto)');
-    expect((i18n.category, i18n.text), (ChangelogCategory.feature, 'add Kyrgyz (@nidara-duo)'));
+    expect(
+      (i18n.category, i18n.text),
+      (ChangelogCategory.feature, 'add Kyrgyz (@nidara-duo)'),
+    );
     expect(i18n.scopes, ['i18n']);
-    expect((releases[1].entries.single.category, releases[1].entries.single.text), (ChangelogCategory.other, 'Initial Release'));
+    expect(
+      (releases[1].entries.single.category, releases[1].entries.single.text),
+      (ChangelogCategory.other, 'Initial Release'),
+    );
   });
 
   test('isNewerVersion compares numerically', () {

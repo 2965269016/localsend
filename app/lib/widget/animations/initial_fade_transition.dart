@@ -26,7 +26,9 @@ class _InitialFadeTransitionState extends State<InitialFadeTransition> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final delay = context.read(settingsProvider).enableAnimations ? widget.delay.inMilliseconds : 0;
+      final delay = context.read(settingsProvider).enableAnimations
+          ? widget.delay.inMilliseconds
+          : 0;
       await sleepAsync(delay);
       if (!mounted) {
         return;

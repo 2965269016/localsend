@@ -10,17 +10,29 @@ void main() {
     }
   });
 
-  test('the inline limit is measured in bytes, including for CJK and emoji', () {
-    expect(createMessagePreview(utf8.encode('a' * maxMessagePreviewBytes))?.length, maxMessagePreviewBytes);
-    expect(createMessagePreview(utf8.encode('a' * (maxMessagePreviewBytes + 1))), isNull);
-    expect(createMessagePreview(utf8.encode('中' * 6000)), isNull);
-    expect(createMessagePreview(utf8.encode('👋' * 5000)), isNull);
-  });
+  test(
+    'the inline limit is measured in bytes, including for CJK and emoji',
+    () {
+      expect(
+        createMessagePreview(utf8.encode('a' * maxMessagePreviewBytes))?.length,
+        maxMessagePreviewBytes,
+      );
+      expect(
+        createMessagePreview(utf8.encode('a' * (maxMessagePreviewBytes + 1))),
+        isNull,
+      );
+      expect(createMessagePreview(utf8.encode('中' * 6000)), isNull);
+      expect(createMessagePreview(utf8.encode('👋' * 5000)), isNull);
+    },
+  );
 
-  test('missing and malformed data are transferred without an inline preview', () {
-    expect(createMessagePreview(null), isNull);
-    expect(createMessagePreview([0xff, 0xfe]), isNull);
-  });
+  test(
+    'missing and malformed data are transferred without an inline preview',
+    () {
+      expect(createMessagePreview(null), isNull);
+      expect(createMessagePreview([0xff, 0xfe]), isNull);
+    },
+  );
 
   test('message labels decode only the start of the text', () {
     expect(createMessageLabel(utf8.encode('Hello')), 'Hello');
@@ -30,8 +42,18 @@ void main() {
   });
 
   test('the cheap length check agrees with the encoded length', () {
-    for (final text in ['a' * maxMessagePreviewBytes, '中' * 5461, '中' * 5462, '👋' * 4096, '👋' * 4097]) {
-      expect(isMessagePreviewWithinLimit(text), utf8.encode(text).length <= maxMessagePreviewBytes, reason: '${text.length} code units');
+    for (final text in [
+      'a' * maxMessagePreviewBytes,
+      '中' * 5461,
+      '中' * 5462,
+      '👋' * 4096,
+      '👋' * 4097,
+    ]) {
+      expect(
+        isMessagePreviewWithinLimit(text),
+        utf8.encode(text).length <= maxMessagePreviewBytes,
+        reason: '${text.length} code units',
+      );
     }
   });
 }

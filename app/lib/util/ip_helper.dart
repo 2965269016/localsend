@@ -9,11 +9,7 @@ extension StringIpExt on String {
 }
 
 /// How the address of a channel should be labeled.
-enum AddressFamilyKind {
-  ipv4,
-  ipv6,
-  ipv6LinkLocal,
-}
+enum AddressFamilyKind { ipv4, ipv6, ipv6LinkLocal }
 
 class IpHelper {
   /// Whether the host is an IPv6 address (optionally scoped, `fe80::1%3`).
