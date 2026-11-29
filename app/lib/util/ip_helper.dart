@@ -15,6 +15,36 @@ enum AddressFamilyKind {
   ipv6LinkLocal,
 }
 
+extension IpHelperListExt on List<String> {
+  /// The hashtag codes of the local IPv4 addresses, for display.
+  String get hashtagCodes {
+    final codes = <String>{};
+    for (final address in this) {
+      if (IpHelper.isIpv6(address)) {
+        continue;
+      }
+      codes.add('#${address.visualId}');
+    }
+    return codes.join(' ');
+  }
+
+  /// The first [count] IPv4 addresses, used as scan interfaces.
+  /// Subnet scanning is IPv4-only; IPv6 devices are found via multicast.
+  List<String> takeIpv4(int count) {
+    final result = <String>[];
+    for (final address in this) {
+      if (IpHelper.isIpv6(address)) {
+        continue;
+      }
+      result.add(address);
+      if (result.length >= count) {
+        return result;
+      }
+    }
+    return result;
+  }
+}
+
 class IpHelper {
   /// Whether the host is an IPv6 address (optionally scoped, `fe80::1%3`).
   static bool isIpv6(String host) {

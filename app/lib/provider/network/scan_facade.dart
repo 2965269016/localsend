@@ -19,13 +19,8 @@ class StartSmartScan extends AsyncGlobalAction {
   Future<void> reduce() async {
     final favorites = ref.read(favoritesProvider);
     final settings = ref.read(settingsProvider);
-    // Subnet scanning is IPv4-only; IPv6 devices are found via multicast.
-    final networkInterfaces = ref
-        .read(localIpProvider)
-        .localIps
-        .where((ip) => !IpHelper.isIpv6(ip))
-        .take(maxInterfaces)
-        .toList();
+    final localIps = ref.read(localIpProvider).localIps;
+    final networkInterfaces = localIps.takeIpv4(maxInterfaces);
 
     await ref
         .redux(nearbyDevicesProvider)
