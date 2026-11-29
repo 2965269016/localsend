@@ -48,12 +48,15 @@ jobs:
       # Fork build: no official signing secrets available, generate a
       # throwaway release keystore on the fly so the APK is installable
       # and keeps a stable signature across CI runs.
+      # The gradle signing config resolves the relative storeFile against
+      # the app module dir (app/android/app), so ../../secrets lands in
+      # APK_BUILD_DIR/app/secrets.
       - name: Generate temporary signing keystore
         working-directory: ${{ env.APK_BUILD_DIR }}
         run: |
-          mkdir -p secrets
+          mkdir -p app/secrets
           keytool -genkeypair -v \
-            -keystore secrets/android-keystore.jks \
+            -keystore app/secrets/android-keystore.jks \
             -storepass localsend -alias localsend -keypass localsend \
             -keyalg RSA -keysize 2048 -validity 36500 \
             -dname "CN=LocalSend IPv6 Fork"
