@@ -63,7 +63,7 @@ jobs:
           zip -qry "LocalSend-${{ needs.build.outputs.version }}-ios-unsigned.ipa" Payload
 
       - name: Upload IPA
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: ios-ipa-unsigned
           path: LocalSend-${{ needs.build.outputs.version }}-ios-unsigned.ipa
