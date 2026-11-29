@@ -7,6 +7,9 @@ jobs:
   format:
     runs-on: ubuntu-latest
 
+    permissions:
+      contents: write
+
     steps:
       - uses: actions/checkout@v6
         with:
@@ -17,6 +20,11 @@ jobs:
         with:
           version: "3.41.9"
           channel: "stable"
+
+      # Generated code is not format-clean by design (see ci.yml).
+      - name: Remove gen directory
+        working-directory: app
+        run: rm -rf lib/gen
 
       - name: Format
         working-directory: app
