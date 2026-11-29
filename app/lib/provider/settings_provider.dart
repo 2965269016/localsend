@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:localsend_app/gen/strings.g.dart';
+import 'package:localsend_app/model/address_family_preference.dart';
 import 'package:localsend_app/model/persistence/color_mode.dart';
 import 'package:localsend_app/model/persistence/quick_save_mode.dart';
 import 'package:localsend_app/model/send_mode.dart';
@@ -79,6 +80,7 @@ class SettingsService extends PureNotifier<SettingsState> {
     verifyChecksums: _persistence.getVerifyChecksums(),
     discoveryTimeout: _persistence.getDiscoveryTimeout(),
     advancedSettings: _persistence.getAdvancedSettingsEnabled(),
+    addressFamilyPreference: _persistence.getAddressFamilyPreference(),
   );
 
   Future<void> setAlias(String alias) async {
@@ -309,6 +311,13 @@ class SettingsService extends PureNotifier<SettingsState> {
     await _persistence.setVerifyChecksums(verifyChecksums);
     state = state.copyWith(
       verifyChecksums: verifyChecksums,
+    );
+  }
+
+  Future<void> setAddressFamilyPreference(AddressFamilyPreference preference) async {
+    await _persistence.setAddressFamilyPreference(preference);
+    state = state.copyWith(
+      addressFamilyPreference: preference,
     );
   }
 }

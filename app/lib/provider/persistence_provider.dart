@@ -5,6 +5,7 @@ import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:localsend_app/gen/strings.g.dart';
+import 'package:localsend_app/model/address_family_preference.dart';
 import 'package:localsend_app/model/persistence/color_mode.dart';
 import 'package:localsend_app/model/persistence/favorite_device.dart';
 import 'package:localsend_app/model/persistence/quick_save_mode.dart';
@@ -94,6 +95,7 @@ const _shareViaLinkAutoAccept = 'ls_share_via_link_auto_accept';
 const _receiveViaLinkAutoAccept = 'ls_receive_via_link_auto_accept';
 const _createChecksums = 'ls_create_checksums';
 const _verifyChecksums = 'ls_verify_checksums';
+const _addressFamilyPreference = 'ls_address_family_preference';
 const _advancedSettingsKey = 'ls_advanced_settings';
 const _whatsNewKey = 'ls_whats_new';
 
@@ -410,6 +412,20 @@ class PersistenceService {
 
   Future<void> setVerifyChecksums(bool verifyChecksums) async {
     await _prefs.setBool(_verifyChecksums, verifyChecksums);
+  }
+
+  AddressFamilyPreference getAddressFamilyPreference() {
+    final stored = _prefs.getString(_addressFamilyPreference);
+    for (final preference in AddressFamilyPreference.values) {
+      if (preference.name == stored) {
+        return preference;
+      }
+    }
+    return AddressFamilyPreference.defaultOrder;
+  }
+
+  Future<void> setAddressFamilyPreference(AddressFamilyPreference preference) async {
+    await _prefs.setString(_addressFamilyPreference, preference.name);
   }
 
   String getMulticastGroup() {

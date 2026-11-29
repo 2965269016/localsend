@@ -56,6 +56,12 @@ class _ReceiveTabState extends State<ReceiveTab> {
     final alias = context.watch(settingsProvider.select((s) => s.alias));
     final serverState = context.watch(serverProvider);
     final localIps = context.watch(localIpProvider.select((s) => s.localIps));
+    // Hashtag codes are the last octet of an IPv4 address: they don't exist for IPv6.
+    final hashtagCodes = localIps
+        .where((ip) => !IpHelper.isIpv6(ip))
+        .map((ip) => '#${ip.visualId}')
+        .toSet()
+        .join(' ');
 
     return Stack(
       children: [
@@ -94,7 +100,7 @@ class _ReceiveTabState extends State<ReceiveTab> {
                           duration: const Duration(milliseconds: 300),
                           delay: const Duration(milliseconds: 500),
                           child: Text(
-                            serverState == null ? t.general.offline : localIps.map((ip) => '#${ip.visualId}').toSet().join(' '),
+                            serverState == null ? t.general.offline : hashtagCodes,
                             style: const TextStyle(fontSize: 24),
                             textAlign: TextAlign.center,
                           ),

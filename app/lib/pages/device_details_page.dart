@@ -6,6 +6,7 @@ import 'package:localsend_app/model/persistence/favorite_device.dart';
 import 'package:localsend_app/pages/verify_page.dart';
 import 'package:localsend_app/provider/favorites_provider.dart';
 import 'package:localsend_app/util/favorites.dart';
+import 'package:localsend_app/util/ip_helper.dart';
 import 'package:localsend_app/util/system_date_time_formatter.dart';
 import 'package:localsend_app/util/ui/snackbar.dart';
 import 'package:localsend_app/widget/big_button.dart';
@@ -306,7 +307,7 @@ class _ChannelInfo extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SelectableText('${channel.host}:${channel.port}'),
+          SelectableText('${channel.addressFamilyLabel} ${channel.host}:${channel.port}'),
           const SizedBox(height: 5),
           Table(
             columnWidths: const {
@@ -450,6 +451,18 @@ class _ArrowPainter extends CustomPainter {
 
 extension on HttpChannel {
   String get protocolLabel => https ? 'HTTPS' : 'HTTP';
+
+  /// The address family of the channel's host, for display.
+  String get addressFamilyLabel {
+    final kind = IpHelper.kindOf(host);
+    if (kind == AddressFamilyKind.ipv4) {
+      return t.deviceDetailsPage.channels.ipv4;
+    }
+    if (kind == AddressFamilyKind.ipv6LinkLocal) {
+      return t.deviceDetailsPage.channels.ipv6LinkLocal;
+    }
+    return t.deviceDetailsPage.channels.ipv6;
+  }
 
   /// This device → the peer.
   String get outgoingStatus {

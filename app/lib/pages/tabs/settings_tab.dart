@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/gen/strings.g.dart';
+import 'package:localsend_app/model/address_family_preference.dart';
 import 'package:localsend_app/model/persistence/color_mode.dart';
 import 'package:localsend_app/pages/about/about_page.dart';
 import 'package:localsend_app/pages/changelog_page.dart';
@@ -472,6 +473,26 @@ class SettingsTab extends StatelessWidget {
                   ),
                 if (vm.advanced)
                   _SettingsEntry(
+                    label: t.settingsTab.network.addressFamilyPreference,
+                    child: CustomDropdownButton<AddressFamilyPreference>(
+                      value: vm.settings.addressFamilyPreference,
+                      items: [
+                        for (final preference in AddressFamilyPreference.values)
+                          DropdownMenuItem(
+                            value: preference,
+                            child: Text(preference.label),
+                          ),
+                      ],
+                      onChanged: (preference) async {
+                        if (preference != null) {
+                          final notifier = ref.notifier(settingsProvider);
+                          await notifier.setAddressFamilyPreference(preference);
+                        }
+                      },
+                    ),
+                  ),
+                if (vm.advanced)
+                  _SettingsEntry(
                     label: t.settingsTab.network.discoveryTimeout,
                     child: TextFieldTv(
                       name: t.settingsTab.network.discoveryTimeout,
@@ -802,5 +823,17 @@ extension on ColorMode {
       ColorMode.yaru => 'Yaru',
       ColorMode.custom => t.settingsTab.general.colorOptions.custom,
     };
+  }
+}
+
+extension on AddressFamilyPreference {
+  String get label {
+    if (this == AddressFamilyPreference.preferIpv4) {
+      return t.settingsTab.network.addressFamilyOptions.preferIpv4;
+    }
+    if (this == AddressFamilyPreference.preferIpv6) {
+      return t.settingsTab.network.addressFamilyOptions.preferIpv6;
+    }
+    return t.settingsTab.network.addressFamilyOptions.defaultOrder;
   }
 }

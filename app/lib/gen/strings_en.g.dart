@@ -1224,6 +1224,29 @@ class Translations$settingsTab$network$en {
   /// en: 'You might not be detected by other devices because you are using a custom multicast address. (default: {defaultMulticast})'
   String multicastGroupWarning({required Object defaultMulticast}) =>
       'You might not be detected by other devices because you are using a custom multicast address. (default: ${defaultMulticast})';
+
+  /// en: 'Address family preference'
+  String get addressFamilyPreference => 'Address family preference';
+
+  late final Translations$settingsTab$network$addressFamilyOptions$en addressFamilyOptions = Translations$settingsTab$network$addressFamilyOptions$en.internal(_root);
+}
+
+// Path: settingsTab.network.addressFamilyOptions
+class Translations$settingsTab$network$addressFamilyOptions$en {
+  Translations$settingsTab$network$addressFamilyOptions$en.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// en: 'Default'
+  String get defaultOrder => 'Default';
+
+  /// en: 'Prefer IPv4'
+  String get preferIpv4 => 'Prefer IPv4';
+
+  /// en: 'Prefer IPv6'
+  String get preferIpv6 => 'Prefer IPv6';
 }
 
 // Path: settingsTab.other
@@ -1371,6 +1394,15 @@ class Translations$deviceDetailsPage$channels$en {
 
   /// en: 'Not seen'
   String get notSeen => 'Not seen';
+
+  /// en: 'IPv4'
+  String get ipv4 => 'IPv4';
+
+  /// en: 'IPv6'
+  String get ipv6 => 'IPv6';
+
+  /// en: 'IPv6 (link-local)'
+  String get ipv6LinkLocal => 'IPv6 (link-local)';
 }
 
 // Path: deviceDetailsPage.logs

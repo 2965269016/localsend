@@ -13,6 +13,7 @@ import 'package:localsend_app/provider/file_transfer_provider.dart';
 import 'package:localsend_app/provider/http_provider.dart';
 import 'package:localsend_app/provider/selection/selected_sending_files_provider.dart';
 import 'package:localsend_app/provider/settings_provider.dart';
+import 'package:localsend_app/util/ip_helper.dart';
 import 'package:localsend_app/util/message_preview.dart';
 import 'package:localsend_app/widget/dialogs/pin_dialog.dart';
 import 'package:localsend_isolates/isolate.dart';
@@ -90,6 +91,11 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
     required List<CrossFile> files,
     required bool background,
   }) async {
+    // Honor the address family preference: when the device was observed on
+    // several addresses, dial the one the user prefers instead of the core's
+    // default ranking.
+    target = _applyAddressFamilyPreference(target);
+
     // Pinned to the device the user picked, so the request is not sent at all
     // if someone else answers on that address.
     final client = ref.read(httpProvider).pinnedTo(target.fingerprint);
@@ -482,6 +488,22 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
     TransferNotification.start(sessionId: sessionId, receiving: false);
 
     await _sendLoop(sessionId, sendingFiles);
+  }
+
+  /// Applies the address family preference to the dial target: picks the
+  /// preferred channel when the device was observed on several addresses.
+  /// Does nothing for a device without an address (WebRTC only).
+  Device _applyAddressFamilyPreference(Device device) {
+    final preference = ref.read(settingsProvider).addressFamilyPreference;
+    final channel = IpHelper.pickChannel(device.channels, preference);
+    if (channel == null) {
+      return device;
+    }
+    return device.copyWith(
+      ip: channel.host,
+      port: channel.port,
+      https: channel.https,
+    );
   }
 
   /// Tells the discovery whether [target] could be reached at the address it

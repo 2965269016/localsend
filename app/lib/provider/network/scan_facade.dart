@@ -4,6 +4,7 @@ import 'package:localsend_app/provider/favorites_provider.dart';
 import 'package:localsend_app/provider/local_ip_provider.dart';
 import 'package:localsend_app/provider/network/nearby_devices_provider.dart';
 import 'package:localsend_app/provider/settings_provider.dart';
+import 'package:localsend_app/util/ip_helper.dart';
 import 'package:refena_flutter/refena_flutter.dart';
 
 /// Discovers devices in stages, cheapest first: multicast announcement and
@@ -18,7 +19,13 @@ class StartSmartScan extends AsyncGlobalAction {
   Future<void> reduce() async {
     final favorites = ref.read(favoritesProvider);
     final settings = ref.read(settingsProvider);
-    final networkInterfaces = ref.read(localIpProvider).localIps.take(maxInterfaces).toList();
+    // Subnet scanning is IPv4-only; IPv6 devices are found via multicast.
+    final networkInterfaces = ref
+        .read(localIpProvider)
+        .localIps
+        .where((ip) => !IpHelper.isIpv6(ip))
+        .take(maxInterfaces)
+        .toList();
 
     await ref
         .redux(nearbyDevicesProvider)

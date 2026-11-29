@@ -174,6 +174,14 @@ class SettingsStateMapper extends ClassMapperBase<SettingsState> {
     'advancedSettings',
     _$advancedSettings,
   );
+  static AddressFamilyPreference _$addressFamilyPreference(
+    SettingsState v,
+  ) => v.addressFamilyPreference;
+  static const Field<SettingsState, AddressFamilyPreference>
+  _f$addressFamilyPreference = Field(
+    'addressFamilyPreference',
+    _$addressFamilyPreference,
+  );
 
   @override
   final MappableFields<SettingsState> fields = const {
@@ -208,6 +216,7 @@ class SettingsStateMapper extends ClassMapperBase<SettingsState> {
     #verifyChecksums: _f$verifyChecksums,
     #discoveryTimeout: _f$discoveryTimeout,
     #advancedSettings: _f$advancedSettings,
+    #addressFamilyPreference: _f$addressFamilyPreference,
   };
 
   static SettingsState _instantiate(DecodingData data) {
@@ -243,6 +252,7 @@ class SettingsStateMapper extends ClassMapperBase<SettingsState> {
       verifyChecksums: data.dec(_f$verifyChecksums),
       discoveryTimeout: data.dec(_f$discoveryTimeout),
       advancedSettings: data.dec(_f$advancedSettings),
+      addressFamilyPreference: data.dec(_f$addressFamilyPreference),
     );
   }
 
@@ -344,6 +354,7 @@ abstract class SettingsStateCopyWith<$R, $In extends SettingsState, $Out>
     bool? verifyChecksums,
     int? discoveryTimeout,
     bool? advancedSettings,
+    AddressFamilyPreference? addressFamilyPreference,
   });
   SettingsStateCopyWith<$R2, $In, $Out2> $chain<$R2, $Out2>(Then<$Out2, $R2> t);
 }
@@ -407,6 +418,7 @@ class _SettingsStateCopyWithImpl<$R, $Out>
     bool? verifyChecksums,
     int? discoveryTimeout,
     bool? advancedSettings,
+    AddressFamilyPreference? addressFamilyPreference,
   }) => $apply(
     FieldCopyWithData({
       if (showToken != null) #showToken: showToken,
@@ -444,6 +456,8 @@ class _SettingsStateCopyWithImpl<$R, $Out>
       if (verifyChecksums != null) #verifyChecksums: verifyChecksums,
       if (discoveryTimeout != null) #discoveryTimeout: discoveryTimeout,
       if (advancedSettings != null) #advancedSettings: advancedSettings,
+      if (addressFamilyPreference != null)
+        #addressFamilyPreference: addressFamilyPreference,
     }),
   );
   @override
@@ -491,6 +505,10 @@ class _SettingsStateCopyWithImpl<$R, $Out>
     verifyChecksums: data.get(#verifyChecksums, or: $value.verifyChecksums),
     discoveryTimeout: data.get(#discoveryTimeout, or: $value.discoveryTimeout),
     advancedSettings: data.get(#advancedSettings, or: $value.advancedSettings),
+    addressFamilyPreference: data.get(
+      #addressFamilyPreference,
+      or: $value.addressFamilyPreference,
+    ),
   );
 
   @override

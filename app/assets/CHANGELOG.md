@@ -1,3 +1,15 @@
+## 1.19.1 (2026-11-29)
+
+Fork release based on upstream 1.19.0, focused on IPv6:
+
+- feat: add an address family preference setting (default / prefer IPv4 / prefer IPv6) used when dialing a device that is reachable on several addresses
+- feat: show IPv6 addresses in the local address list and tag channels as IPv4 / IPv6 / IPv6 (link-local) in the device details
+- feat(android): hold a WifiManager.MulticastLock so discovery announcements are received on chipsets that filter multicast (IPv4 and IPv6 alike)
+- feat(ci): add an iOS build workflow producing an unsigned IPA for sideloading
+- fix: keep hashtag quick-connect limited to IPv4 prefixes and bracket IPv6 hosts in web share links
+
+Upstream changes are listed below.
+
 ## 1.19.0 (2026-11-23)
 
 - feat: make sending checksums opt-in (@Tienisto)

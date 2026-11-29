@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:collection/collection.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:localsend_app/model/state/network_state.dart';
 import 'package:localsend_app/provider/settings_provider.dart';
+import 'package:localsend_app/util/ip_helper.dart';
 import 'package:localsend_app/util/native/platform_check.dart';
 import 'package:localsend_isolates/util/network_interfaces.dart';
 import 'package:logging/logging.dart';
@@ -91,15 +93,21 @@ Future<List<String>> _getIp({
     _logger.warning('Failed to get wifi IP', e);
   }
 
-  final nativeResult =
-      (await getNetworkInterfaces(
-            whitelist: whitelist,
-            blacklist: blacklist,
-          ))
-          .map((interface) => interface.addresses.map((a) => a.address).toList())
-          .expand((ip) => ip)
-          .where((ip) => !ip.contains(':')) // ignore IPv6 for now
-          .toList();
+  final nativeResult = <String>[];
+  final interfaces = await getNetworkInterfaces(
+    whitelist: whitelist,
+    blacklist: blacklist,
+  );
+  for (final interface in interfaces) {
+    for (final address in interface.addresses) {
+      if (address.type == InternetAddressType.IPv6 && address.scopeId != 0) {
+        // Link-local IPv6 is only reachable with its scope.
+        nativeResult.add('${address.address}%${address.scopeId}');
+      } else {
+        nativeResult.add(address.address);
+      }
+    }
+  }
 
   final addresses = rankIpAddresses(nativeResult, ip);
   _logger.info('Network state: $addresses');
@@ -122,16 +130,25 @@ List<String> rankIpAddresses(List<String> nativeResult, String? thirdPartyResult
   }
 }
 
-/// Sorts Ip addresses with first being the most likely primary local address
+/// Sorts IP addresses with first being the most likely primary local address.
 /// Currently,
-/// - sorts ending with ".1" last
 /// - primary is always first
+/// - IPv4 addresses sort before IPv6 addresses
+/// - IPv4 addresses ending with ".1" sort after other IPv4 addresses
 extension ListIpExt on List<String> {
   List<String> _rankIpAddresses(String? primary) {
     return sorted((a, b) {
-      int scoreA = a == primary ? 10 : (a.endsWith('.1') ? 0 : 1);
-      int scoreB = b == primary ? 10 : (b.endsWith('.1') ? 0 : 1);
-      return scoreB.compareTo(scoreA);
+      int score(String address) {
+        if (address == primary) {
+          return 10;
+        }
+        if (IpHelper.isIpv6(address)) {
+          return 0;
+        }
+        return address.endsWith('.1') ? 1 : 2;
+      }
+
+      return score(b).compareTo(score(a));
     });
   }
 }

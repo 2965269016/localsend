@@ -152,7 +152,13 @@
       "portWarning": "由于正在使用自定义端口，你可能不会被其他设备检测到。（默认端口：{defaultPort}）",
       "encryption": "加密",
       "multicastGroup": "多播",
-      "multicastGroupWarning": "由于正在使用自定义多播地址，你可能不会被其他设备检测到。（默认地址：{defaultMulticast}）"
+      "multicastGroupWarning": "由于正在使用自定义多播地址，你可能不会被其他设备检测到。（默认地址：{defaultMulticast}）",
+      "addressFamilyPreference": "地址族偏好",
+      "addressFamilyOptions": {
+        "defaultOrder": "默认",
+        "preferIpv4": "优先 IPv4",
+        "preferIpv6": "优先 IPv6"
+      }
     },
     "other": {
       "title": "其他",
@@ -227,7 +233,10 @@
       "works": "正常",
       "notTested": "未测试",
       "failed": "失败",
-      "notSeen": "未收到"
+      "notSeen": "未收到",
+      "ipv4": "IPv4",
+      "ipv6": "IPv6",
+      "ipv6LinkLocal": "IPv6（链路本地）"
     },
     "logs": {
       "title": "日志",

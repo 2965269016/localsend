@@ -10,6 +10,7 @@ import 'package:localsend_app/provider/http_provider.dart';
 import 'package:localsend_app/provider/last_devices.provider.dart';
 import 'package:localsend_app/provider/local_ip_provider.dart';
 import 'package:localsend_app/provider/settings_provider.dart';
+import 'package:localsend_app/util/ip_helper.dart';
 import 'package:localsend_app/widget/dialogs/error_dialog.dart';
 import 'package:localsend_isolates/model/device.dart';
 import 'package:localsend_isolates/rust/api/model.dart';
@@ -54,7 +55,9 @@ class _AddressInputDialogState extends State<AddressInputDialog> with Refena {
     } else if (_mode == _InputMode.ip) {
       candidates = [input];
     } else {
-      candidates = localIps.map((ip) => '${ip.ipPrefix}.$input').toList();
+      // Hashtag codes are the last octet of an IPv4 address: they don't exist for IPv6.
+      final hashtagIps = localIps.where((ip) => !IpHelper.isIpv6(ip)).toList();
+      candidates = [for (final ip in hashtagIps) '${ip.ipPrefix}.$input'];
     }
 
     setState(() {
@@ -120,6 +123,8 @@ class _AddressInputDialogState extends State<AddressInputDialog> with Refena {
   @override
   Widget build(BuildContext context) {
     final localIps = (ref.watch(localIpProvider.select((info) => info.localIps))).uniqueIpPrefix;
+    // Hashtag hints only make sense for IPv4 prefixes.
+    final hashtagIps = localIps.where((ip) => !IpHelper.isIpv6(ip)).toList();
     final settings = ref.watch(settingsProvider);
     final lastDevices = ref.watch(lastDevicesProvider);
 
@@ -169,9 +174,9 @@ class _AddressInputDialogState extends State<AddressInputDialog> with Refena {
               '${t.general.example}: 123',
               style: const TextStyle(color: Colors.grey),
             ),
-            if (localIps.length <= 1)
+            if (hashtagIps.length <= 1)
               Text(
-                '${t.dialogs.addressInput.ip}: ${localIps.firstOrNull?.ipPrefix ?? '192.168.2'}.$_input',
+                '${t.dialogs.addressInput.ip}: ${hashtagIps.firstOrNull?.ipPrefix ?? '192.168.2'}.$_input',
                 style: const TextStyle(color: Colors.grey),
               )
             else ...[
@@ -179,7 +184,7 @@ class _AddressInputDialogState extends State<AddressInputDialog> with Refena {
                 '${t.dialogs.addressInput.ip}:',
                 style: const TextStyle(color: Colors.grey),
               ),
-              for (final ip in localIps)
+              for (final ip in hashtagIps)
                 Text(
                   '- ${ip.ipPrefix}.$_input',
                   style: const TextStyle(color: Colors.grey),

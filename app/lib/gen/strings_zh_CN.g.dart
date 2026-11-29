@@ -1056,6 +1056,27 @@ class Translations$settingsTab$network$zh_CN extends Translations$settingsTab$ne
   String get multicastGroup => '多播';
   @override
   String multicastGroupWarning({required Object defaultMulticast}) => '由于正在使用自定义多播地址，你可能不会被其他设备检测到。（默认地址：${defaultMulticast}）';
+  @override
+  String get addressFamilyPreference => '地址族偏好';
+  @override
+  late final Translations$settingsTab$network$addressFamilyOptions$zh_CN addressFamilyOptions = Translations$settingsTab$network$addressFamilyOptions$zh_CN.internal(
+    _root,
+  );
+}
+
+// Path: settingsTab.network.addressFamilyOptions
+class Translations$settingsTab$network$addressFamilyOptions$zh_CN extends Translations$settingsTab$network$addressFamilyOptions$en {
+  Translations$settingsTab$network$addressFamilyOptions$zh_CN.internal(TranslationsZhCn root) : this._root = root, super.internal(root);
+
+  final TranslationsZhCn _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String get defaultOrder => '默认';
+  @override
+  String get preferIpv4 => '优先 IPv4';
+  @override
+  String get preferIpv6 => '优先 IPv6';
 }
 
 // Path: settingsTab.other
@@ -1173,6 +1194,12 @@ class Translations$deviceDetailsPage$channels$zh_CN extends Translations$deviceD
   String get failed => '失败';
   @override
   String get notSeen => '未收到';
+  @override
+  String get ipv4 => 'IPv4';
+  @override
+  String get ipv6 => 'IPv6';
+  @override
+  String get ipv6LinkLocal => 'IPv6（链路本地）';
 }
 
 // Path: deviceDetailsPage.logs

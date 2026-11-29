@@ -152,7 +152,13 @@
       "portWarning": "You might not be detected by other devices because you are using a custom port. (default: {defaultPort})",
       "encryption": "Encryption",
       "multicastGroup": "Multicast address",
-      "multicastGroupWarning": "You might not be detected by other devices because you are using a custom multicast address. (default: {defaultMulticast})"
+      "multicastGroupWarning": "You might not be detected by other devices because you are using a custom multicast address. (default: {defaultMulticast})",
+      "addressFamilyPreference": "Address family preference",
+      "addressFamilyOptions": {
+        "defaultOrder": "Default",
+        "preferIpv4": "Prefer IPv4",
+        "preferIpv6": "Prefer IPv6"
+      }
     },
     "other": {
       "title": "Other",
@@ -227,7 +233,10 @@
       "works": "Works",
       "notTested": "Not tested",
       "failed": "Failed",
-      "notSeen": "Not seen"
+      "notSeen": "Not seen",
+      "ipv4": "IPv4",
+      "ipv6": "IPv6",
+      "ipv6LinkLocal": "IPv6 (link-local)"
     },
     "logs": {
       "title": "Logs",
