@@ -24,7 +24,10 @@ jobs:
 
   build_ios_ipa:
     needs: build
-    runs-on: macos-15
+    # Xcode 26 is required: connectivity_plus 7.3.1 references
+    # NWPath.isUltraConstrained, an iOS 26 API that is only in the
+    # Xcode 26 SDK. macos-15 ships Xcode 16.4, which cannot compile it.
+    runs-on: macos-26
 
     steps:
       - name: Checkout repository
@@ -32,13 +35,6 @@ jobs:
 
       - name: Remove proprietary dependencies
         run: sh support/scripts/remove_proprietary_dependencies.sh
-
-      # connectivity_plus 7.3.1 fails to compile against the default Xcode on
-      # macos-15 (NWPath.isUltraConstrained is not visible in the new SDK).
-      - name: Pin Xcode
-        uses: maxim-lobanov/setup-xcode@v1
-        with:
-          xcode-version: '16.4.0'
 
       - name: Install Rust
         uses: actions-rs/toolchain@v1

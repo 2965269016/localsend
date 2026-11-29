@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:localsend_app/model/address_family_preference.dart';
 import 'package:localsend_app/model/cross_file.dart';
 import 'package:localsend_app/model/state/settings_state.dart';
 import 'package:localsend_app/provider/device_info_provider.dart';
@@ -27,6 +28,9 @@ class _SyncState extends Fake implements SyncState {}
 class _Settings extends Fake implements SettingsState {
   @override
   bool get createChecksums => false;
+
+  @override
+  AddressFamilyPreference get addressFamilyPreference => AddressFamilyPreference.defaultOrder;
 }
 
 class _TestSettingsService extends SettingsService {
